@@ -205,9 +205,11 @@ The CFS firmware does not define `M600`. This module adds it so the slicer can
 insert manual filament changes:
 
 1. Add `M600` in the slicer at the layer where the color must change (or let the filament sensor trigger it when the filament runs out).
-2. The printer pauses, parks the toolhead and unloads the filament.
-3. With PowerScreen installed, the **MANUAL FILAMENT CHANGE** menu opens (`UNLOAD`, `LOAD`, `RESUME`, `STOP`, `CLOSE`). `LOAD` and `UNLOAD` are disabled while a print is running. Without PowerScreen, a Mainsail/Fluidd prompt is shown instead.
+2. The printer pauses and parks the toolhead. Without PowerScreen, it also unloads the filament.
+3. With PowerScreen installed, the **MANUAL FILAMENT CHANGE** menu opens and the filament stays in place until you press `UNLOAD`, which cuts it first. The menu has five buttons (`UNLOAD`, `LOAD`, `RESUME`, `STOP`, `CLOSE`). `LOAD` and `UNLOAD` are disabled while a print is running. Without PowerScreen, a Mainsail/Fluidd prompt is shown instead.
 4. Change the filament with the buttons and press `RESUME` to continue the print.
+
+If the print is already paused, `M600` only opens the menu.
 
 The module does not override the CFS `RESUME`: it adds `FILAMENT_CHANGE_RESUME` and
 `FILAMENT_CHANGE_CANCEL`, which restore the fan, the idle timeout and the module state and

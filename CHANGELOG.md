@@ -2,6 +2,20 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.3.10
+
+Checked in simulation with the printer's own macros, not on the printer yet: do the first filament change on a small print and stay next to it.
+
+### Fixed
+- **Power Macros: `RESUME` is back.** The Creality `RESUME` was commented out and part of it had ended up inside `TUNOFFINPUTSHAPER`, so a resumed print did not restore the nozzle temperature or the extruder motor current. It is now the factory macro again, and it only moves the toolhead when there is a paused print: a second `RESUME` no longer lowers the nozzle towards the part.
+- **M600 Support: `M600` during a pause** only opens the menu. Before, it saved the lowered pause temperature (180 °C) as the print temperature.
+
+### Changed
+- **M600 Support: with PowerScreen installed, `M600` no longer unloads the filament by itself.** It pauses, parks and opens the menu, and the `UNLOAD` button cuts the filament before pulling it out. Without PowerScreen it works as before.
+- **Power Macros: `PS_NOCFS_LOAD_FILAMENT`** uses `EXTRUDER_TEMP` (220 °C by default) or the temperature of the paused print, instead of always 220 °C. It restores the extruder motor current, purges the same 100 mm at 5 mm/s, and turns the nozzle off at the end when no print is paused.
+
+**To get it:** update the script and restart Klipper for the `M600` changes. For `RESUME` and `PS_NOCFS_LOAD_FILAMENT`, also reapply the Power Macros (`[Install] Menu → 6`), which overwrites your manual changes to `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg`.
+
 ## v1.3.9
 
 ### Fixed
