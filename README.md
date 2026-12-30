@@ -78,6 +78,37 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 
    After the first run, the script can also be started with the `helper` command.
 
+## Slicer setup (required)
+
+> [!IMPORTANT]
+> If you install the **Power Macros**, set the machine start G-code of your slicer as shown here. `START_PRINT` heats, wipes the nozzle, checks the bed mesh and purges, and it only knows the temperatures that the slicer sends it. Slice your files again after the change: the old ones keep the old start G-code.
+
+**OrcaSlicer:** edit the printer → **Machine G-code** → **Machine start G-code**, replace everything with this and save the profile:
+
+```
+START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single]
+T[initial_no_support_extruder]
+M204 S2000
+M104 S[nozzle_temperature_initial_layer]
+G1 Z3 F600
+M83
+G92 E0
+G1 Z1 F600
+```
+
+**Other slicers:** the start G-code needs the same `START_PRINT` line, with the names that your slicer gives to the first layer temperatures (not tested by us):
+
+| Slicer | Line |
+|---|---|
+| PrusaSlicer | `START_PRINT EXTRUDER_TEMP={first_layer_temperature[initial_extruder]} BED_TEMP={first_layer_bed_temperature[initial_extruder]}` |
+| Cura | `START_PRINT EXTRUDER_TEMP={material_print_temperature_layer_0} BED_TEMP={material_bed_temperature_layer_0}` |
+
+Check these three things:
+
+- **Both temperatures go on the same line as `START_PRINT`.** On a second line the printer does not receive `BED_TEMP` and the bed starts at 0 °C.
+- **No `ADAPT_PURGE_MOD` or other purge line:** `START_PRINT` already purges.
+- **The plate type matches yours.** Each plate has its own bed temperature in the filament profile.
+
 ## Boot animation
 
 <p align="center">
@@ -154,6 +185,8 @@ Installs the Power Script macros and parameters:
 - Adds the adaptive bed mesh and purge line (`Helper-Script/adaptive-print.cfg`), turned off.
 
 Requirement: *Klipper Gcode Shell Command* must be installed (`RELOAD_CAMERA` needs it).
+
+After installing them, change the start G-code of your slicer: see [Slicer setup](#slicer-setup-required).
 
 #### Adaptive bed mesh and purge line
 
@@ -368,12 +401,7 @@ KAMP was a module of this script until `v1.3.10`. The Power Macros now have a si
 wipes the nozzle, checks the bed mesh and purges at the temperature of the filament, so **`ADAPT_PURGE_MOD` no longer exists**.
 
 - **On the printer:** open the script once after the update (`helper`). It removes KAMP and turns `START_PRINT` on again. Then reapply the Power Macros (`[Install] Menu → 6`) to get the new version.
-- **In the slicer:** delete `ADAPT_PURGE_MOD` from the machine start G-code and pass both temperatures on one line. In OrcaSlicer:
-
-  ```
-  START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single]
-  ```
-
+- **In the slicer:** delete `ADAPT_PURGE_MOD` from the machine start G-code and pass both temperatures on one line, as in [Slicer setup](#slicer-setup-required).
 - **Files sliced before:** `ADAPT_PURGE_MOD` only gives an *Unknown command* warning, because `START_PRINT` already purged. Without `BED_TEMP` the bed starts at 0 °C, so slice again the files that need a heated bed.
 
 ### Double purge on color changes (OrcaSlicer)
