@@ -67,15 +67,12 @@ function apply_power_macros(){
   for file in $POWER_CONFIG_FILES; do
     cp -f "$POWER_CONFIG_FIXES_FOLDER/$file" "$KLIPPER_CONFIG_FOLDER/$file"
   done
-  if [ -d "$KAMP_FOLDER" ]; then
-    # KAMP provides its own START_PRINT, so the copied one must stay disabled.
-    echo -e "Info: KAMP is installed, disabling [gcode_macro START_PRINT] in gcode_macro.cfg file..."
-    sed -i '/\[gcode_macro START_PRINT\]/,/^\s*CX_PRINT_DRAW_ONE_LINE/ { /^\s*$/d }' "$MACROS_CFG"
-    sed -i '/^\[gcode_macro START_PRINT\]/,/^\s*$/ s/^\(\s*\)\([^#]\)/#\1\2/' "$MACROS_CFG"
-  fi
+  mkdir -p "$HS_CONFIG_FOLDER"
+  cp -f "$ADAPTIVE_PRINT_URL" "$ADAPTIVE_PRINT_FILE"
   ensure_printer_include "gcode_macro.cfg"
   ensure_printer_include "printer_params.cfg"
   ensure_printer_include "box.cfg"
+  ensure_printer_include "Helper-Script/adaptive-print.cfg"
   echo -e "Info: Restarting Klipper service..."
   restart_klipper
   ok_msg "Power Macros have been ${done_word} successfully!"
@@ -138,6 +135,8 @@ function remove_power_macros(){
           fi
         done
         rmdir "$POWER_CONFIG_BACKUP_FOLDER" 2>/dev/null || true
+        sed -i '/^\[include Helper-Script\/adaptive-print\.cfg\]/d' "$PRINTER_CFG"
+        rm -f "$ADAPTIVE_PRINT_FILE"
         echo -e "Info: Restarting Klipper service..."
         restart_klipper
         ok_msg "Power Macros have been removed, original files restored!"

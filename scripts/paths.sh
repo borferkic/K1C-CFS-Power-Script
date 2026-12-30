@@ -74,11 +74,9 @@ function set_paths() {
   KLIPPER_SHELL_FILE="${KLIPPER_EXTRAS_FOLDER}/gcode_shell_command.py"
   KLIPPER_SHELL_URL="${HS_FILES}/gcode-shell-command/gcode_shell_command.py"
   
-  # Klipper Adaptive Meshing & Purging #
+  # Klipper Adaptive Meshing & Purging (only to remove it) #
   KAMP_FOLDER="${HS_CONFIG_FOLDER}/KAMP"
-  KAMP_URL="${HS_FILES}/kamp"
   VIRTUAL_PINS_FILE="${KLIPPER_EXTRAS_FOLDER}/virtual_pins.py"
-  VIRTUAL_PINS_URL="${HS_FILES}/klipper-virtual-pins/virtual_pins.py"
   
   # Buzzer Support #
   BUZZER_FILE="${HS_CONFIG_FOLDER}/buzzer-support.cfg"
@@ -126,6 +124,8 @@ function set_paths() {
   POWER_CONFIG_FIXES_FOLDER="${HS_FILES}/power-config"
   POWER_CONFIG_BACKUP_FOLDER="${HS_BACKUP_FOLDER}/power-config"
   BED_FIX_BACKUP_FOLDER="${HS_BACKUP_FOLDER}/bed-fix"
+  ADAPTIVE_PRINT_FILE="${HS_CONFIG_FOLDER}/adaptive-print.cfg"
+  ADAPTIVE_PRINT_URL="${HS_FILES}/macros/adaptive-print.cfg"
   
   # Git Backup #
   GIT_BACKUP_INSTALLER="${HS_FILES}/git-backup/git-backup.sh"

@@ -29,7 +29,7 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 - **Bed Coordinates Fix.** The CFS firmware misaligns the bed coordinates and limits of the K1C: the nozzle misses the cleaning brush, the slicer cannot use Y beyond 215 mm on a 220 mm bed and the bed mesh leaves the edges unmeasured. This module corrects all three, with a backup of the original values.
 - **Power Macros.** Installs the Power Script `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` (your originals are backed up) with the extra `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
 - **Manual filament change with `M600`.** The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
-- **KAMP adapted to the CFS.** Adaptive bed mesh and purge line that respect the CFS purge routine (see [KAMP and the CFS purge](#kamp-and-the-cfs-purge)).
+- **Adaptive bed mesh and purge line.** Part of the Power Macros, without KAMP: measure only the area of the printed objects and purge next to them. Both are off until you turn them on (see [Adaptive bed mesh and purge line](#adaptive-bed-mesh-and-purge-line)).
 - **Custom boot animation.** A lightning bolt strikes the Creality logo, the Power Script logo flashes in, "POWER" assembles and "SCRIPT" is typed, with the "LOADING..." text at the top right. Applied automatically the first time the script runs, with the original animation backed up.
 - **CFS Diagnostics and USB auto-recovery (beta).** The random disconnection of the CFS is a critical fault of the printer with the CFS; this module records it and tries to recover from it. The CFS box sometimes shows as disconnected because the USB-serial adapter drops or its read channel stalls, and the Creality firmware does not recover. A small service **monitors the work of the CFS**: it logs every drop with its probable cause and, when the box stays disconnected, resets the USB adapter by software (never while printing). Its log can be switched off, downloaded and deleted from the **CFS DIAGNOSTICS** button of the Fluidd card.
 - **Camera on and off, to take the video traffic off the CFS.** The camera and the USB adapter of the CFS share one USB hub, and the drops of the adapter (`disabled by hub (EMI?)`) that disconnect the CFS box and leave the buffer blocked are being investigated together with the camera traffic: it is **not proven** to be the cause, but it is the easiest thing to switch off to find out. The Power Macros add `CAMERA_OFF` and `CAMERA_ON`, and PowerScreen has a **camera icon at the top right** of the title bar: tap it to turn the camera off or on, no SSH needed (see [Camera off and on](#camera-off-and-on-important-for-cfs-disconnections)).
@@ -151,9 +151,24 @@ Installs the Power Script macros and parameters:
 - **Replaces** `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` with the Power Script versions, and adds the `[include gcode_macro.cfg]`, `[include printer_params.cfg]` and `[include box.cfg]` lines to `printer.cfg` when they are missing. The versions add the `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
 - - Sets the CFS purge to a single 100 mm purge per color change in `box.cfg` (`box_first_clean_length`, `box_need_clean_length`, `box_need_clean_length_max` at 100), instead of the Creality 140 mm purge done twice. The firmware purges in whole rounds of that length, so you get a single round only while the flushing volume of the slicer is about 240 mm³ or less; above that it purges twice (see [Double purge on color changes](#double-purge-on-color-changes-orcaslicer)). Klipper refuses to start if `box_need_clean_length` is larger than `box_first_clean_length`.
 - - Sets `Tn_extrude` to 200 (Creality: 140), the length the extruder pushes on the first load of each print. It was changed because of the **distance the filament has to travel** (a longer filament path, such as a longer tube between the CFS and the printer): with a long path the CFS can report a load error (`key835` *extrude error, maybe it's blocked at the connections*, or `key849` *retrude error*) on a spool that is not blocked, and on our K1C the loads that failed with 100 worked with 200. It is a tuning value, not a guaranteed fix: we also saw one load fail with 200, and the first load now pushes 200 mm instead of 100 (the log shows `extrude = 200.0`), so with a short, healthy path you can set it back to 100 in `box.cfg`.
-Keeps `START_PRINT` disabled when KAMP is installed, because KAMP provides its own.
+- Adds the adaptive bed mesh and purge line (`Helper-Script/adaptive-print.cfg`), turned off.
 
 Requirement: *Klipper Gcode Shell Command* must be installed (`RELOAD_CAMERA` needs it).
+
+#### Adaptive bed mesh and purge line
+
+`START_PRINT` uses them when they are on. Turn each one on (`1`) or off (`0`) from the console; the choice is saved in `variables.cfg` and survives a restart:
+
+```
+PS_ADAPTIVE_SETTINGS MESH=1 PURGE=1
+```
+
+| Function | On | Off (default) |
+|---|---|---|
+| Bed mesh (`PS_ADAPTIVE_MESH`) | Measures the area of the objects before each print (9 points for a small part, up to the 25 of the full mesh). It does not replace your saved `default` mesh | Creality check of the saved mesh |
+| Purge line (`PS_ADAPTIVE_PURGE`) | Heats the nozzle and purges 50 mm of filament in a line 10 mm from the objects. If there is no space, it uses the classic line | Creality line at the left edge of the bed |
+
+The slicer has to write the objects in the file (**Exclude objects** in OrcaSlicer). Without them, the full mesh and the classic line are used.
 
 #### Camera off and on (Important for CFS disconnections)
 
@@ -198,7 +213,7 @@ Before replacing anything, the first copy of each file is saved in
 ### M600 Support
 
 ```text
-[Install] Menu → 13) Install M600 Support
+[Install] Menu → 12) Install M600 Support
 ```
 
 The CFS firmware does not define `M600`. This module adds it so the slicer can
@@ -268,7 +283,7 @@ It is added by copying `power-cfs-panel.js` to the Fluidd folder and adding one 
 ### Camera Support
 
 ```text
-[Install] Menu → 16) Install Camera Support
+[Install] Menu → 15) Install Camera Support
 ```
 
 Installs the macros to adjust the camera (brightness, saturation, contrast...)
@@ -281,7 +296,7 @@ and, when you answer yes, USB Camera Support to use a third-party USB camera
 > **Critical fault and beta status.** The random disconnection of the CFS box is a critical fault of the K1C with the CFS: the print can fail and the box may only come back after unplugging the USB cable. This module and its reconnection script were created because of it. They are in **beta**: the USB reset is proven by hand and in simulation, and it still has to be confirmed on real drops. Use the logs to report what happens.
 
 ```text
-[Install] Menu → 20) Install CFS Diagnostics
+[Install] Menu → 19) Install CFS Diagnostics
 ```
 
 Installs a small service (`/usr/data/helper-script/files/cfs-diag/cfs_diag.sh`) that watches the CFS box through Moonraker and writes `/usr/data/printer_data/logs/cfs_diag.log`.
@@ -294,12 +309,12 @@ Installs a small service (`/usr/data/helper-script/files/cfs-diag/cfs_diag.sh`) 
 - **From Fluidd:** with the CFS Panel for Fluidd installed, the card has a **CFS DIAGNOSTICS** button. Its window shows the state, turns the service, the log and the USB auto-recovery on and off, downloads the log (and the previous one) and deletes it. It only needs the macros above, so it appears once CFS Diagnostics is installed.
 
 Requirement: *Klipper Gcode Shell Command* must be installed.
-`[Remove] Menu → 20) Remove CFS Diagnostics` turns the auto-recovery off, stops the service and removes the macros; the log is kept.
+`[Remove] Menu → 19) Remove CFS Diagnostics` turns the auto-recovery off, stops the service and removes the macros; the log is kept.
 
 ### CFS Custom Filaments
 
 ```text
-[Install] Menu → 21) Install CFS Custom Filaments
+[Install] Menu → 20) Install CFS Custom Filaments
 ```
 
 Most spools have no RFID tag, so the CFS does not know what they are and they show as *Not set*. This module lets you add filaments of your own to the material database of the K1C and then choose them for a slot, so that PowerScreen and the CFS card of Fluidd show what the spool really is, for example *K3D PLA MATE*.
@@ -318,7 +333,7 @@ Most spools have no RFID tag, so the CFS does not know what they are and they sh
   ```
 
 Requirement: *Klipper Gcode Shell Command* must be installed (the install adds an `include` to `printer.cfg` and restarts Klipper).
-`[Remove] Menu → 21) Remove CFS Custom Filaments` removes the macros but **keeps your filaments** in the database. To take them all out: `sh /usr/data/helper-script/files/cfs-materials/cfs_materials.sh remove-all`.
+`[Remove] Menu → 20) Remove CFS Custom Filaments` removes the macros but **keeps your filaments** in the database. To take them all out: `sh /usr/data/helper-script/files/cfs-materials/cfs_materials.sh remove-all`.
 
 ### Boot animation
 
@@ -338,8 +353,8 @@ from Fluidd or Mainsail (**Settings → Software Updates**).
 
 | Menu | Content |
 |---|---|
-| `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Mainsail, 4 Entware, 5 Klipper Gcode Shell Command, 6 Power Macros, 7 Bed Coordinates Fix, 8 KAMP, 9 Buzzer Support, 10 Nozzle Cleaning Fan Control, 11 Save Z-Offset Macros, 12 Screws Tilt Adjust Support, 13 M600 Support, 14 Git Backup, 15 Moonraker Timelapse, 16 Camera Support, 17 OctoEverywhere, 18 Moonraker Obico, 19 Mobileraker Companion, 20 CFS Diagnostics, 21 CFS Custom Filaments |
-| `[Remove]` | The same 21 entries, plus *Improved Shapers Calibrations* (`x`), *Fans Control Macros* (`y`) and *Useful Macros* (`z`) when they are installed |
+| `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Mainsail, 4 Entware, 5 Klipper Gcode Shell Command, 6 Power Macros, 7 Bed Coordinates Fix, 8 Buzzer Support, 9 Nozzle Cleaning Fan Control, 10 Save Z-Offset Macros, 11 Screws Tilt Adjust Support, 12 M600 Support, 13 Git Backup, 14 Moonraker Timelapse, 15 Camera Support, 16 OctoEverywhere, 17 Moonraker Obico, 18 Mobileraker Companion, 19 CFS Diagnostics, 20 CFS Custom Filaments |
+| `[Remove]` | The same 20 entries, plus *Improved Shapers Calibrations* (`x`), *Fans Control Macros* (`y`) and *Useful Macros* (`z`) when they are installed |
 | `[Customize & PowerScreen]` | 1 Install / 2 Remove PowerScreen, 3 Remove / 4 Restore the Creality Web Interface, 5 Creality Dynamic Logos for Fluidd, 6 PowerUI Theme for Fluidd, 7 Install / 8 Remove CFS Panel for Fluidd |
 | `[Backup & Restore]` | Klipper configuration files and Moonraker database |
 | `[Tools]` | Klipper configuration updates, printing G-code files from folders, camera settings, service restarts, Entware updates, cache and log cleanup, firmware restore and factory reset |
@@ -347,21 +362,19 @@ from Fluidd or Mainsail (**Settings → Software Updates**).
 
 ## Known issues
 
-### KAMP and the CFS purge
+### Files sliced for KAMP
 
-The CFS firmware purges as part of the `START_PRINT` routine, but with the CFS
-the filament is often not loaded yet at that point. The KAMP module splits the
-purge from `START_PRINT` so the printer does not try to purge before loading
-filament. To purge, add `ADAPT_PURGE_MOD` to the end of the slicer start G-code.
-Enabling a skirt in the slicer is also recommended to prime the nozzle.
+KAMP was a module of this script until `v1.3.10`. The Power Macros now have a single `START_PRINT` that heats,
+wipes the nozzle, checks the bed mesh and purges at the temperature of the filament, so **`ADAPT_PURGE_MOD` no longer exists**.
 
-#### KAMP settings are saved
+- **On the printer:** open the script once after the update (`helper`). It removes KAMP and turns `START_PRINT` on again. Then reapply the Power Macros (`[Install] Menu → 6`) to get the new version.
+- **In the slicer:** delete `ADAPT_PURGE_MOD` from the machine start G-code and pass both temperatures on one line. In OrcaSlicer:
 
-The bed mesh type (adaptive, full or none) and the purge line type (adaptive or classic) are chosen from
-the KAMP settings menus (`KAMP_BED_MESH_SETTINGS` and `KAMP_PURGE_LINE_SETTINGS`, also available as macros
-in PowerScreen). Your choice is saved in `variables.cfg`, the same file that Save Z-Offset uses, and it is
-restored when Klipper starts, so it is no longer reset to *adaptive* on every restart. Until you choose
-something, the defaults are the adaptive bed mesh and the adaptive purge line.
+  ```
+  START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single]
+  ```
+
+- **Files sliced before:** `ADAPT_PURGE_MOD` only gives an *Unknown command* warning, because `START_PRINT` already purged. Without `BED_TEMP` the bed starts at 0 °C, so slice again the files that need a heated bed.
 
 ### Double purge on color changes (OrcaSlicer)
 
@@ -395,6 +408,9 @@ git config --global --add safe.directory /usr/data/moonraker/moonraker
   and its [Wiki](https://guilouz.github.io/Creality-Helper-Script-Wiki/).
 - [Nik-oli](https://github.com/Nik-oli) — CFS firmware adaptations
   ([Creality-Helper-Script-K1-CFS](https://github.com/Nik-oli/Creality-Helper-Script-K1-CFS)).
+
+- [Kyle Hansen (kyleisah)](https://github.com/kyleisah/Klipper-Adaptive-Meshing-Purging) — KAMP,
+  the base of the adaptive bed mesh and purge line.
 
 ### AI assistance
 

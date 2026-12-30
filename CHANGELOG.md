@@ -2,6 +2,22 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.0
+
+Checked in simulation, not on the printer yet.
+
+### Removed
+- **KAMP is no longer a module.** It had its own `START_PRINT` and disabled the one of the Power Macros, so removing the modules in a different order could leave the printer with no `START_PRINT` or with two. The script removes it by itself the next time you open it and turns `START_PRINT` on again. The PrusaSlicer object macros that came with it are gone too. The Install and Remove options after 7 move up one number.
+
+### Added
+- **Power Macros: adaptive bed mesh and purge line of our own** (`PS_ADAPTIVE_MESH`, `PS_ADAPTIVE_PURGE`), based on KAMP and without its virtual pins. They are off; turn them on with `PS_ADAPTIVE_SETTINGS MESH=1 PURGE=1`.
+
+### Fixed
+- **Power Macros, `START_PRINT`:** the nozzle wipe uses the bed temperature of the print, and the CFS is only asked to load filament when it is connected.
+- **Purge temperature:** with KAMP the purge line was drawn at the default 200 °C. It now uses the temperature of the filament.
+
+**To get it:** update the script, open it once (`helper`) and reapply the Power Macros (`[Install] Menu → 6`), which overwrites your manual changes to `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg`. Then delete `ADAPT_PURGE_MOD` from the start G-code of the slicer and add `BED_TEMP` to `START_PRINT` (see *Files sliced for KAMP* in the README).
+
 ## v1.3.10
 
 Checked in simulation with the printer's own macros, not on the printer yet: do the first filament change on a small print and stay next to it.

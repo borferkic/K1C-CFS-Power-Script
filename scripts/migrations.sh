@@ -183,8 +183,37 @@ function migrate_cfs_custom_filaments(){
   sh "$CFS_MATERIALS_SCRIPT" reapply || true
 }
 
+# Enables START_PRINT again in a gcode_macro.cfg where the KAMP module commented it out.
+function enable_start_print(){
+  [ -f "$1" ] || return 0
+  grep -q "^\[gcode_macro START_PRINT\]" "$1" && return 0
+  grep -q "^#\[gcode_macro START_PRINT\]" "$1" || return 0
+  sed -i -e 's/^#\[gcode_macro START_PRINT\]/[gcode_macro START_PRINT]/' \
+         -e '/^\[gcode_macro START_PRINT\]/,/^\s*$/ s/^\(\s*\)#/\1/' "$1"
+}
+
+# KAMP is no longer a module: the Power Macros have a single START_PRINT. Remove it from the
+# printers that have it. files/kamp and files/klipper-virtual-pins stay in the repository because
+# those printers link to them until this runs.
+function migrate_remove_kamp(){
+  [ -f "$PRINTER_CFG" ] || return 0
+  # This backup can keep START_PRINT disabled even when KAMP was already removed.
+  enable_start_print "$POWER_CONFIG_BACKUP_FOLDER/gcode_macro.cfg"
+  if [ ! -d "$KAMP_FOLDER" ] && ! grep -q "^\[include Helper-Script/KAMP/" "$PRINTER_CFG"; then
+    return 0
+  fi
+  echo -e "${white}Info: Removing KAMP, START_PRINT of gcode_macro.cfg is used again..."
+  enable_start_print "$MACROS_CFG"
+  sed -i -e '/^\[include Helper-Script\/KAMP\//d' -e '/^\[virtual_pins\]/d' "$PRINTER_CFG"
+  rm -rf "$KAMP_FOLDER"
+  rm -f "$VIRTUAL_PINS_FILE" "${VIRTUAL_PINS_FILE}c"
+  echo -e "Info: Restarting Klipper service..."
+  restart_klipper
+}
+
 function run_migrations(){
   migrate_update_manager_entry
+  migrate_remove_kamp
   migrate_split_power_config
   migrate_stepper_y_gcode_max
   migrate_bed_fix_wipe

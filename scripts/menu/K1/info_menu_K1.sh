@@ -40,7 +40,6 @@ function info_menu_ui_k1() {
   info_line "$(check_file_k1 "$BED_FIX_BACKUP_FOLDER/stepper_y.orig")" 'Bed Coordinates Fix'
   hr
   subtitle '•IMPROVEMENTS:'
-  info_line "$(check_folder_k1 "$KAMP_FOLDER")" 'Klipper Adaptive Meshing & Purging'
   info_line "$(check_file_k1 "$BUZZER_FILE")" 'Buzzer Support'
   info_line "$(check_folder_k1 "$NOZZLE_CLEANING_FOLDER")" 'Nozzle Cleaning Fan Control'
   if [ -f "$FAN_CONTROLS_FILE" ]; then
