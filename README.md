@@ -29,7 +29,7 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 - **Bed Coordinates Fix.** The CFS firmware misaligns the bed coordinates and limits of the K1C: the nozzle misses the cleaning brush, the slicer cannot use Y beyond 215 mm on a 220 mm bed and the bed mesh leaves the edges unmeasured. This module corrects all three, with a backup of the original values.
 - **Power Macros.** Installs the Power Script `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` (your originals are backed up) with the extra `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
 - **Manual filament change with `M600`.** The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
-- **Adaptive bed mesh and purge line.** Part of the Power Macros, without KAMP: measure only the area of the printed objects and purge next to them. Both are off until you turn them on (see [Adaptive bed mesh and purge line](#adaptive-bed-mesh-and-purge-line)).
+- **Bed mesh and purge line switches.** Part of the Power Macros: choose in Fluidd whether each print measures the bed (off, adaptive or full) and where it purges (see [Bed mesh and purge line switches](#bed-mesh-and-purge-line-switches)).
 - **Custom boot animation.** A lightning bolt strikes the Creality logo, the Power Script logo flashes in, "POWER" assembles and "SCRIPT" is typed, with the "LOADING..." text at the top right. Applied automatically the first time the script runs, with the original animation backed up.
 - **CFS Diagnostics and USB auto-recovery (beta).** The random disconnection of the CFS is a critical fault of the printer with the CFS; this module records it and tries to recover from it. The CFS box sometimes shows as disconnected because the USB-serial adapter drops or its read channel stalls, and the Creality firmware does not recover. A small service **monitors the work of the CFS**: it logs every drop with its probable cause and, when the box stays disconnected, resets the USB adapter by software (never while printing). Its log can be switched off, downloaded and deleted from the **CFS DIAGNOSTICS** button of the Fluidd card.
 - **Camera on and off, to take the video traffic off the CFS.** The camera and the USB adapter of the CFS share one USB hub, and the drops of the adapter (`disabled by hub (EMI?)`) that disconnect the CFS box and leave the buffer blocked are being investigated together with the camera traffic: it is **not proven** to be the cause, but it is the easiest thing to switch off to find out. The Power Macros add `CAMERA_OFF` and `CAMERA_ON`, and PowerScreen has a **camera icon at the top right** of the title bar: tap it to turn the camera off or on, no SSH needed (see [Camera off and on](#camera-off-and-on-important-for-cfs-disconnections)).
@@ -182,26 +182,27 @@ Installs the Power Script macros and parameters:
 - **Replaces** `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` with the Power Script versions, and adds the `[include gcode_macro.cfg]`, `[include printer_params.cfg]` and `[include box.cfg]` lines to `printer.cfg` when they are missing. The versions add the `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
 - - Sets the CFS purge to a single 100 mm purge per color change in `box.cfg` (`box_first_clean_length`, `box_need_clean_length`, `box_need_clean_length_max` at 100), instead of the Creality 140 mm purge done twice. The firmware purges in whole rounds of that length, so you get a single round only while the flushing volume of the slicer is about 240 mm³ or less; above that it purges twice (see [Double purge on color changes](#double-purge-on-color-changes-orcaslicer)). Klipper refuses to start if `box_need_clean_length` is larger than `box_first_clean_length`.
 - - Sets `Tn_extrude` to 200 (Creality: 140), the length the extruder pushes on the first load of each print. It was changed because of the **distance the filament has to travel** (a longer filament path, such as a longer tube between the CFS and the printer): with a long path the CFS can report a load error (`key835` *extrude error, maybe it's blocked at the connections*, or `key849` *retrude error*) on a spool that is not blocked, and on our K1C the loads that failed with 100 worked with 200. It is a tuning value, not a guaranteed fix: we also saw one load fail with 200, and the first load now pushes 200 mm instead of 100 (the log shows `extrude = 200.0`), so with a short, healthy path you can set it back to 100 in `box.cfg`.
-- Adds the adaptive bed mesh and purge line (`Helper-Script/adaptive-print.cfg`), turned off.
+- Adds the bed mesh and purge line switches (`Helper-Script/adaptive-print.cfg`), turned off.
 
 Requirement: *Klipper Gcode Shell Command* must be installed (`RELOAD_CAMERA` needs it).
 
 After installing them, change the start G-code of your slicer: see [Slicer setup](#slicer-setup-required).
 
-#### Adaptive bed mesh and purge line
+#### Bed mesh and purge line switches
 
-`START_PRINT` uses them when they are on. Turn each one on (`1`) or off (`0`) from the console; the choice is saved in `variables.cfg` and survives a restart:
+Three switches appear in the **Outputs** card of Fluidd, and `START_PRINT` reads them. All are off until you turn them on:
 
-```
-PS_ADAPTIVE_SETTINGS MESH=1 PURGE=1
-```
+| Switch | On |
+|---|---|
+| `PS_MESH_ADAPTIVE` | Measures only the area of the objects before the print (9 points for a small part, up to the 25 of the full mesh). It does not replace your saved `default` mesh |
+| `PS_MESH_FULL` | Creality check: 4 corners, and the whole bed if it changed. The new mesh replaces the saved one |
+| `PS_PURGE_ADAPTIVE` | Heats the nozzle and purges 50 mm of filament in a line 10 mm from the objects. If there is no space, it uses the classic line. Off: Creality line at the left edge of the bed |
 
-| Function | On | Off (default) |
-|---|---|---|
-| Bed mesh (`PS_ADAPTIVE_MESH`) | Measures the area of the objects before each print (9 points for a small part, up to the 25 of the full mesh). It does not replace your saved `default` mesh | Creality check of the saved mesh |
-| Purge line (`PS_ADAPTIVE_PURGE`) | Heats the nozzle and purges 50 mm of filament in a line 10 mm from the objects. If there is no space, it uses the classic line | Creality line at the left edge of the bed |
+With both mesh switches off, **nothing is measured**: the saved mesh is loaded (the bed is only measured if there is none). If both are on, the adaptive one is used.
 
-The slicer has to write the objects in the file (**Exclude objects** in OrcaSlicer). Without them, the full mesh and the classic line are used.
+The same from the console: `PS_ADAPTIVE_SETTINGS MESH=0 PURGE=0` (`MESH`: 0 off, 1 adaptive, 2 full; `PURGE`: 0 classic, 1 adaptive). The choice of the last print survives a restart.
+
+The adaptive options need the objects in the file (**Exclude objects** in OrcaSlicer). Without them, the full mesh and the classic line are used.
 
 #### Camera off and on (Important for CFS disconnections)
 

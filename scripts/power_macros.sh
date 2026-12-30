@@ -68,7 +68,12 @@ function apply_power_macros(){
     cp -f "$POWER_CONFIG_FIXES_FOLDER/$file" "$KLIPPER_CONFIG_FOLDER/$file"
   done
   mkdir -p "$HS_CONFIG_FOLDER"
+  cp -f "$PS_SWITCHES_URL" "$PS_SWITCHES_FILE"
   cp -f "$ADAPTIVE_PRINT_URL" "$ADAPTIVE_PRINT_FILE"
+  # Choices saved by the old KAMP module
+  if [ -f "$HS_CONFIG_FOLDER/variables.cfg" ]; then
+    sed -i '/^kamp_/d' "$HS_CONFIG_FOLDER/variables.cfg"
+  fi
   ensure_printer_include "gcode_macro.cfg"
   ensure_printer_include "printer_params.cfg"
   ensure_printer_include "box.cfg"
@@ -136,7 +141,7 @@ function remove_power_macros(){
         done
         rmdir "$POWER_CONFIG_BACKUP_FOLDER" 2>/dev/null || true
         sed -i '/^\[include Helper-Script\/adaptive-print\.cfg\]/d' "$PRINTER_CFG"
-        rm -f "$ADAPTIVE_PRINT_FILE"
+        rm -f "$ADAPTIVE_PRINT_FILE" "$PS_SWITCHES_FILE" "${PS_SWITCHES_FILE}c"
         echo -e "Info: Restarting Klipper service..."
         restart_klipper
         ok_msg "Power Macros have been removed, original files restored!"

@@ -126,6 +126,8 @@ function set_paths() {
   BED_FIX_BACKUP_FOLDER="${HS_BACKUP_FOLDER}/bed-fix"
   ADAPTIVE_PRINT_FILE="${HS_CONFIG_FOLDER}/adaptive-print.cfg"
   ADAPTIVE_PRINT_URL="${HS_FILES}/macros/adaptive-print.cfg"
+  PS_SWITCHES_FILE="${KLIPPER_EXTRAS_FOLDER}/ps_switches.py"
+  PS_SWITCHES_URL="${HS_FILES}/macros/ps_switches.py"
   
   # Git Backup #
   GIT_BACKUP_INSTALLER="${HS_FILES}/git-backup/git-backup.sh"

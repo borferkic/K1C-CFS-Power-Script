@@ -2,6 +2,21 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.2
+
+Checked in simulation, not on the printer yet.
+
+### Added
+- **Power Macros: three switches in Fluidd** to choose the bed mesh and the purge line of each print: `PS_MESH_ADAPTIVE`, `PS_MESH_FULL` and `PS_PURGE_ADAPTIVE`. `PS_ADAPTIVE_SETTINGS` accepts `MESH=0` (off), `1` (adaptive) and `2` (full). The choice is saved.
+
+### Fixed
+- **Power Macros, `START_PRINT`: the bed mesh is optional again.** Since `v1.4.0`, every print without the adaptive mesh ran the Creality check, which measures the whole bed when it finds a difference. With the switches off, the saved mesh is loaded and nothing is measured.
+
+### Removed
+- The choices saved by the old KAMP module in `variables.cfg`.
+
+**To get it:** update the script and reapply the Power Macros (`[Install] Menu → 6`), which overwrites your manual changes to `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg`.
+
 ## v1.4.1
 
 Checked in simulation, not on the printer yet.
