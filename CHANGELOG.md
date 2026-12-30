@@ -2,6 +2,15 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.3
+
+### Fixed
+- **Power Macros, adaptive purge line: the nozzle could hit it.** The line was placed 10 mm from the objects without knowing about the skirt and the prime tower, so the first layer could cross it. It is now placed outside the whole first layer, with the area that the slicer sends in `PRINT_MIN` and `PRINT_MAX`. Without that area, the classic purge line is used.
+
+Checked with files sliced in OrcaSlicer 2.5.5 (skirt, brim, supports and prime tower) and in simulation, not on the printer yet.
+
+**To get it:** update the script, reapply the Power Macros (`[Install] Menu → 6`), which overwrites your manual changes to `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg`, and **change the start G-code of your slicer** (see *Slicer setup* in the README). Files sliced before use the classic purge line.
+
 ## v1.4.2
 
 Checked in simulation, not on the printer yet.

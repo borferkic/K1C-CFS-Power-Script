@@ -81,12 +81,12 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 ## Slicer setup (required)
 
 > [!IMPORTANT]
-> If you install the **Power Macros**, set the machine start G-code of your slicer as shown here. `START_PRINT` heats, wipes the nozzle, checks the bed mesh and purges, and it only knows the temperatures that the slicer sends it. Slice your files again after the change: the old ones keep the old start G-code.
+> If you install the **Power Macros**, set the machine start G-code of your slicer as shown here. `START_PRINT` heats, wipes the nozzle, checks the bed mesh and purges, and it only knows the temperatures and the area of the print that the slicer sends it. Slice your files again after the change: the old ones keep the old start G-code.
 
 **OrcaSlicer:** edit the printer → **Machine G-code** → **Machine start G-code**, replace everything with this and save the profile:
 
 ```
-START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single]
+START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single] PRINT_MIN={first_layer_print_min[0]},{first_layer_print_min[1]} PRINT_MAX={first_layer_print_max[0]},{first_layer_print_max[1]}
 T[initial_no_support_extruder]
 M204 S2000
 M104 S[nozzle_temperature_initial_layer]
@@ -100,12 +100,13 @@ G1 Z1 F600
 
 | Slicer | Line |
 |---|---|
-| PrusaSlicer | `START_PRINT EXTRUDER_TEMP={first_layer_temperature[initial_extruder]} BED_TEMP={first_layer_bed_temperature[initial_extruder]}` |
+| PrusaSlicer | `START_PRINT EXTRUDER_TEMP={first_layer_temperature[initial_extruder]} BED_TEMP={first_layer_bed_temperature[initial_extruder]} PRINT_MIN={first_layer_print_min[0]},{first_layer_print_min[1]} PRINT_MAX={first_layer_print_max[0]},{first_layer_print_max[1]}` |
 | Cura | `START_PRINT EXTRUDER_TEMP={material_print_temperature_layer_0} BED_TEMP={material_bed_temperature_layer_0}` |
 
-Check these three things:
+Check these four things:
 
-- **Both temperatures go on the same line as `START_PRINT`.** On a second line the printer does not receive `BED_TEMP` and the bed starts at 0 °C.
+- **Everything goes on the same line as `START_PRINT`.** On a second line the printer does not receive `BED_TEMP` and the bed starts at 0 °C.
+- **`PRINT_MIN` and `PRINT_MAX` are the area of the first layer**, with the skirt, the brim and the prime tower. The adaptive purge line stays out of it. Without them (Cura) the classic line is used.
 - **No `ADAPT_PURGE_MOD` or other purge line:** `START_PRINT` already purges.
 - **The plate type matches yours.** Each plate has its own bed temperature in the filament profile.
 
@@ -196,13 +197,13 @@ Three switches appear in the **Outputs** card of Fluidd, and `START_PRINT` reads
 |---|---|
 | `PS_MESH_ADAPTIVE` | Measures only the area of the objects before the print (9 points for a small part, up to the 25 of the full mesh). It does not replace your saved `default` mesh |
 | `PS_MESH_FULL` | Creality check: 4 corners, and the whole bed if it changed. The new mesh replaces the saved one |
-| `PS_PURGE_ADAPTIVE` | Heats the nozzle and purges 50 mm of filament in a line 10 mm from the objects. If there is no space, it uses the classic line. Off: Creality line at the left edge of the bed |
+| `PS_PURGE_ADAPTIVE` | Heats the nozzle and purges 50 mm of filament in a line 10 mm outside the first layer, skirt and prime tower included. Without space, or without `PRINT_MIN` and `PRINT_MAX` in the [start G-code](#slicer-setup-required), it uses the classic line. Off: Creality line at the left edge of the bed |
 
 With both mesh switches off, **nothing is measured**: the saved mesh is loaded (the bed is only measured if there is none). If both are on, the adaptive one is used.
 
 The same from the console: `PS_ADAPTIVE_SETTINGS MESH=0 PURGE=0` (`MESH`: 0 off, 1 adaptive, 2 full; `PURGE`: 0 classic, 1 adaptive). The choice of the last print survives a restart.
 
-The adaptive options need the objects in the file (**Exclude objects** in OrcaSlicer). Without them, the full mesh and the classic line are used.
+The adaptive mesh needs the objects in the file (**Exclude objects** in OrcaSlicer). Without them, the full mesh is measured.
 
 #### Camera off and on (Important for CFS disconnections)
 
