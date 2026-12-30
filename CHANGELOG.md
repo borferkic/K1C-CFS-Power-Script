@@ -2,6 +2,16 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.1
+
+Checked in simulation, not on the printer yet.
+
+### Fixed
+- **Power Macros, `START_PRINT` with a cold bed:** with a plate that needs no heat (for example `BED_TEMP=1`), `v1.4.0` could stay in the nozzle wipe forever, waiting for the bed to cool down to that temperature. Below 40 °C the wipe no longer receives the bed temperature.
+- **Power Macros, `START_PRINT` with a heated bed:** it now waits until the bed is hot before the purge. Before, the first layer could start on a bed that was still heating.
+
+**To get it:** update the script and reapply the Power Macros (`[Install] Menu → 6`), which overwrites your manual changes to `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg`. If you come from `v1.3.10` or older, open the script once (`helper`) and read the notes of `v1.4.0` too.
+
 ## v1.4.0
 
 Checked in simulation, not on the printer yet.
