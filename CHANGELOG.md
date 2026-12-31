@@ -2,6 +2,16 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.4
+
+### Fixed
+- **M600 Support, guide: the filament change menu did not open while printing.** The firmware replaces every line of a print file that starts with `M600` by a plain `PAUSE`. Write it in lowercase in the slicer, `m600`, and the menu opens by itself (see *M600 Support* in the README).
+- **M600 Support, idle timeout: the bed could stay on.** After resuming from outside the filament change menu, the idle timeout only turned off the nozzle. It now turns everything off, unless the print is still paused for the filament change.
+
+Checked: `m600` opens the menu on a K1C with a test file that prints nothing. The idle timeout, in simulation only.
+
+**To get it:** update the script, restart Klipper and change `M600` to `m600` in your slicer. Files sliced before keep the old `M600`.
+
 ## v1.4.3
 
 ### Fixed

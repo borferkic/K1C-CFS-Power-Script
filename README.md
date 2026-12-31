@@ -28,7 +28,7 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 - **PowerScreen touch interface.** Replaces the Creality touch screen with [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), a K1C interface aware of the CFS. Install the `stable` or `nightly` build from the menu; everything is backed up and can be restored, and updates come from Fluidd or Mainsail.
 - **Bed Coordinates Fix.** The CFS firmware misaligns the bed coordinates and limits of the K1C: the nozzle misses the cleaning brush, the slicer cannot use Y beyond 215 mm on a 220 mm bed and the bed mesh leaves the edges unmeasured. This module corrects all three, with a backup of the original values.
 - **Power Macros.** Installs the Power Script `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` (your originals are backed up) with the extra `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
-- **Manual filament change with `M600`.** The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
+- **Manual filament change with `M600`** (written `m600` in the slicer, see [M600 Support](#m600-support)). The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
 - **Bed mesh and purge line switches.** Part of the Power Macros: choose in Fluidd whether each print measures the bed (off, adaptive or full) and where it purges (see [Bed mesh and purge line switches](#bed-mesh-and-purge-line-switches)).
 - **Custom boot animation.** A lightning bolt strikes the Creality logo, the Power Script logo flashes in, "POWER" assembles and "SCRIPT" is typed, with the "LOADING..." text at the top right. Applied automatically the first time the script runs, with the original animation backed up.
 - **CFS Diagnostics and USB auto-recovery (beta).** The random disconnection of the CFS is a critical fault of the printer with the CFS; this module records it and tries to recover from it. The CFS box sometimes shows as disconnected because the USB-serial adapter drops or its read channel stalls, and the Creality firmware does not recover. A small service **monitors the work of the CFS**: it logs every drop with its probable cause and, when the box stays disconnected, resets the USB adapter by software (never while printing). Its log can be switched off, downloaded and deleted from the **CFS DIAGNOSTICS** button of the Fluidd card.
@@ -254,10 +254,13 @@ Before replacing anything, the first copy of each file is saved in
 The CFS firmware does not define `M600`. This module adds it so the slicer can
 insert manual filament changes:
 
-1. Add `M600` in the slicer at the layer where the color must change (or let the filament sensor trigger it when the filament runs out).
+> [!IMPORTANT]
+> **Write it in lowercase in the slicer: `m600`.** When the firmware reads a print file it replaces every line that starts with `M600` by a plain `PAUSE`, so the menu never opens. In OrcaSlicer: edit the printer → **Machine G-code** → **Change filament G-code** → `m600`. Slice your files again after the change.
+
+1. Add `m600` in the slicer at the layer where the color must change (or let the filament sensor trigger it when the filament runs out).
 2. The printer pauses and parks the toolhead. Without PowerScreen, it also unloads the filament.
 3. With PowerScreen installed, the **MANUAL FILAMENT CHANGE** menu opens and the filament stays in place until you press `UNLOAD`, which cuts it first. The menu has five buttons (`UNLOAD`, `LOAD`, `RESUME`, `STOP`, `CLOSE`). `LOAD` and `UNLOAD` are disabled while a print is running. Without PowerScreen, a Mainsail/Fluidd prompt is shown instead.
-4. Change the filament with the buttons and press `RESUME` to continue the print.
+4. Change the filament with the buttons and press `RESUME` in that same menu to continue the print. With PowerScreen, it purges 5 mm first; the other resume buttons do not.
 
 If the print is already paused, `M600` only opens the menu.
 
