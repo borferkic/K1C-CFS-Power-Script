@@ -7,6 +7,7 @@ set -e
 # restart to the end. What is already installed is skipped, so running it again continues.
 
 EXPRESS_NAMES="Web control|Macros and bed|CFS tools|Restart and check|PowerScreen"
+EXPRESS_REMOVE_NAMES="Creality screen|Extras|CFS tools|Macros and bed|Restart and check|Web control"
 
 function express_title(){
   clear
@@ -69,6 +70,13 @@ function express_step_3(){
   if [ -f "$CFS_MATERIAL_DB_FILE" ]; then
     express_module "CFS Custom Filaments" install_cfs_custom_filaments express_has_filaments
   fi
+  # These two come with the script: "Remove everything" took them out.
+  if [ -f "$EXPRESS_REMOVED" ]; then
+    rm -f "$CFS_SEARCH_REMOVED" "$BOOT_ANIMATION_MARKER"
+    install_boot_animation
+    migrate_cfs_search
+    rm -f "$EXPRESS_REMOVED"
+  fi
 }
 
 function express_step_4(){
@@ -81,11 +89,117 @@ function express_step_5(){
   express_module "PowerScreen" install_powerscreen express_has_powerscreen
 }
 
+# Remove everything: the same functions of the Remove menu, in the opposite order.
+
+# Modules that are not part of the package, as "name|function|file". Entware is the last one because
+# others need it.
+function express_extras(){
+  cat <<EOF
+Moonraker Timelapse|remove_moonraker_timelapse|$TIMELAPSE_FILE
+Camera Support|remove_camera_support|$CAMERA_SETTINGS_FILE
+USB camera|remove_camera_support|$USB_CAMERA_FILE
+OctoEverywhere|express_remove_octoeverywhere|$OCTOEVERYWHERE_FOLDER
+Moonraker Obico|remove_moonraker_obico|$MOONRAKER_OBICO_FOLDER
+Mobileraker Companion|express_remove_mobileraker|$MOBILERAKER_COMPANION_FOLDER
+Save Z-Offset Macros|remove_save_zoffset_macros|$SAVE_ZOFFSET_FILE
+Screws Tilt Adjust Support|remove_screws_tilt_adjust|$SCREWS_ADJUST_FILE
+Mainsail|remove_mainsail|$MAINSAIL_FOLDER
+Buzzer Support|remove_buzzer_support|$BUZZER_FILE
+Nozzle Cleaning Fan Control|remove_nozzle_cleaning_fan_control|$NOZZLE_CLEANING_FOLDER
+Git Backup|remove_git_backup|$GIT_BACKUP_FILE
+Entware|remove_entware|$ENTWARE_FILE
+EOF
+}
+
+function express_extras_installed(){
+  express_extras | while IFS='|' read -r name action file; do
+    if [ -e "$file" ]; then echo "$name"; fi
+  done
+}
+
+# The uninstallers of these two ask again. When they fail, take out at least the service and the folder.
+function express_remove_octoeverywhere(){
+  echo y | remove_octoeverywhere || true
+  rm -f "$INITD_FOLDER"/S*octoeverywhere*
+  rm -rf "$OCTOEVERYWHERE_FOLDER"
+}
+function express_remove_mobileraker(){
+  echo y | remove_mobileraker_companion || true
+  rm -f "$INITD_FOLDER"/S*mobileraker*
+  rm -rf "$MOBILERAKER_COMPANION_FOLDER"
+}
+
+# Removes one module if it is there. $1 is the name, $2 the function and $3 a file or folder of it.
+function express_take_out(){
+  if [ ! -e "$3" ] && [ ! -L "$3" ]; then
+    return 0
+  fi
+  echo "=== $1"
+  $2
+  if [ -e "$3" ] || [ -L "$3" ]; then
+    echo "It is still there: $3"
+    return 1
+  fi
+}
+
+function express_remove_step_1(){
+  mkdir -p "$HS_BACKUP_FOLDER"
+  touch "$EXPRESS_REMOVED"
+  express_take_out "PowerScreen" remove_powerscreen "$POWERSCREEN_FOLDER"
+  if [ ! -f "$CREALITY_WEB_FILE" ] && [ -f "$CREALITY_WEB_FILE.disabled" ]; then
+    echo "=== Creality Web Interface"
+    restore_creality_web_interface
+  fi
+  restore_boot_animation
+}
+
+function express_remove_step_2(){
+  local name action file
+  while IFS='|' read -r name action file <&3; do
+    express_take_out "$name" "$action" "$file"
+  done 3<<EOF
+$(express_extras)
+EOF
+}
+
+function express_remove_step_3(){
+  express_take_out "CFS Search Pause" remove_cfs_search "$CFS_SEARCH_FILE"
+  express_take_out "CFS Custom Filaments" remove_cfs_custom_filaments "$CFS_MATERIALS_FILE"
+  express_take_out "CFS Diagnostics" remove_cfs_diag "$CFS_DIAG_FILE"
+}
+
+function express_remove_step_4(){
+  # The macros go back to the originals: keep the ones that were in use.
+  if [ -f "$POWER_CONFIG_BACKUP_FOLDER/gcode_macro.cfg" ]; then
+    tar czf "$HS_BACKUP_FOLDER/config-before-removal-$(date +%Y%m%d-%H%M%S).tar.gz" -C "$PRINTER_DATA_FOLDER" config
+  fi
+  express_take_out "M600 Support" remove_m600_support "$M600_SUPPORT_FILE"
+  express_take_out "Bed Coordinates Fix" remove_bed_coordinates_fix "$BED_FIX_BACKUP_FOLDER/stepper_y.orig"
+  express_take_out "Power Macros" remove_power_macros "$POWER_CONFIG_BACKUP_FOLDER/gcode_macro.cfg"
+  express_take_out "Klipper Gcode Shell Command" remove_gcode_shell_command "$KLIPPER_SHELL_FILE"
+  rm -f "$HS_CONFIG_FOLDER/variables.cfg"
+  rmdir "$HS_CONFIG_FOLDER" 2>/dev/null || true
+}
+
+# Before removing Moonraker, which is the one that says if Klipper started.
+function express_remove_step_5(){
+  EXPRESS=""
+  restart_klipper
+  if [ -f "$INITD_FOLDER/S56moonraker_service" ]; then
+    express_wait_klipper
+  fi
+}
+
+function express_remove_step_6(){
+  express_take_out "Fluidd" remove_fluidd "$FLUIDD_FOLDER"
+  express_take_out "Moonraker and Nginx" remove_moonraker_nginx "$MOONRAKER_FOLDER"
+}
+
 # Shows the list of steps. $1 is the step in progress and $2 the number of steps.
 function express_progress(){
   local i=1 name
   express_title
-  echo " Installing. You don't need to do anything."
+  echo " ${EXPRESS_TITLE}. You don't need to do anything."
   echo
   while [ $i -le "$2" ]; do
     name=$(echo "$EXPRESS_NAMES" | cut -d '|' -f $i)
@@ -106,14 +220,14 @@ function express_progress(){
 # $1 is the step, $2 what happened and $3 what to do.
 function express_failed(){
   express_title
-  echo -e " ${darkred}✗ The installation stopped at: ${1}${white}"
+  echo -e " ${darkred}✗ The ${EXPRESS_NOUN} stopped at: ${1}${white}"
   echo
   echo -e " ${yellow}What happened${white}"
   echo "   $2"
   echo
   echo -e " ${yellow}What to do${white}"
   echo "   1. $3"
-  echo -e "   2. Type ${yellow}helper${white} and choose 1."
+  echo -e "   2. Type ${yellow}helper${white} and choose ${EXPRESS_RETRY}."
   echo "      It continues where it stopped."
   echo
   echo -e " Need help? Send us this file: ${yellow}${EXPRESS_LOG}${white}"
@@ -134,24 +248,37 @@ function express_check(){
   esac
 }
 
-function express_run(){
-  local steps="$1" i=1 code
-  echo "===== $(date) - $(git -C "$HELPER_SCRIPT_FOLDER" describe --always --tags)" >> "$EXPRESS_LOG"
-  express_check
+# Runs the steps one by one. $1 is the beginning of their function names and $2 how many there are.
+function express_steps(){
+  local steps="$2" i=1 code name
   while [ $i -le "$steps" ]; do
+    name=$(echo "$EXPRESS_NAMES" | cut -d '|' -f $i)
     express_progress $i "$steps"
     echo "===== Step ${i}" >> "$EXPRESS_LOG"
     set +e
-    ( set -e; EXPRESS=1; express_step_$i ) >> "$EXPRESS_LOG" 2>&1 < /dev/null
+    ( set -e; EXPRESS=1; ${1}_$i ) >> "$EXPRESS_LOG" 2>&1 < /dev/null
     code=$?
     set -e
-    if [ $code -ne 0 ] && [ $i -eq 4 ]; then
-      express_failed "step 4, Restart and check" "Klipper did not start." "Restart the printer and wait until it is ready."
+    if [ $code -ne 0 ] && [ "$name" = "Restart and check" ]; then
+      express_failed "step ${i}, ${name}" "Klipper did not start." "Restart the printer and wait until it is ready."
     elif [ $code -ne 0 ]; then
-      express_failed "step ${i}, $(echo "$EXPRESS_NAMES" | cut -d '|' -f $i)" "This step could not finish." "Check the Wi-Fi of the printer and restart it."
+      express_failed "step ${i}, ${name}" "This step could not finish." "Check the Wi-Fi of the printer and restart it."
     fi
     i=$((i + 1))
   done
+}
+
+function express_log_start(){
+  echo "===== $(date) - $(git -C "$HELPER_SCRIPT_FOLDER" describe --always --tags) - $EXPRESS_TITLE" >> "$EXPRESS_LOG"
+}
+
+function express_run(){
+  EXPRESS_TITLE="Installing"
+  EXPRESS_NOUN="installation"
+  EXPRESS_RETRY="1"
+  express_log_start
+  express_check
+  express_steps express_step "$1"
   express_title
   echo -e " ${green}✓ All done! Your K1C is ready.${white}"
   echo
@@ -166,6 +293,65 @@ function express_run(){
   echo
   echo -e " To update or remove it later, type: ${yellow}helper${white}"
   echo
+}
+
+function express_remove(){
+  EXPRESS_TITLE="Removing"
+  EXPRESS_NOUN="removal"
+  EXPRESS_RETRY="Remove everything"
+  EXPRESS_NAMES="$EXPRESS_REMOVE_NAMES"
+  express_log_start
+  express_steps express_remove_step 6
+  express_title
+  echo -e " ${green}✓ All done! Your K1C is as it was before.${white}"
+  echo
+  echo -e " ${yellow}One last step${white}"
+  echo "   Turn the printer off and on."
+  echo
+  echo " The settings you had are saved in $HS_BACKUP_FOLDER"
+  echo
+  echo -e " To install it again, type: ${yellow}helper${white}"
+  echo
+}
+
+function express_remove_menu(){
+  local choice extras
+  extras=$(express_extras_installed)
+  express_title
+  echo -e " ${yellow}Remove everything${white}"
+  echo " Your printer goes back to how it was before:"
+  echo
+  echo -e "   ${green}✓${white} The Creality screen returns"
+  echo -e "   ${green}✓${white} Creality Cloud works again"
+  echo -e "   ${green}✓${white} Your original settings are restored"
+  echo
+  if [ -n "$extras" ]; then
+    echo " These extras are removed too:"
+    echo
+    echo "$extras" | sed 's/^/   - /'
+    echo
+  fi
+  echo " Your print files, videos, print history and CFS filaments are not deleted."
+  echo
+  express_option 1 "Yes, remove everything"
+  express_option 2 "No, go back"
+  echo
+  while true; do
+    read -p " ${white}Your choice: ${yellow}" choice
+    echo -e "${white}"
+    case "${choice}" in
+      1) express_remove; exit 0;;
+      2) start_menu; break;;
+      *) error_msg "Please select a correct choice!";;
+    esac
+  done
+}
+
+# True when there is something to remove. CFS Search Pause does not count: it comes with the script.
+function express_has_something(){
+  [ -d "$POWERSCREEN_FOLDER" ] || [ -d "$MOONRAKER_FOLDER" ] || [ -d "$FLUIDD_FOLDER" ] || [ -e "$KLIPPER_SHELL_FILE" ] ||
+    express_has_bed_fix || [ -n "$(express_extras_installed)" ] ||
+    grep "^\[include Helper-Script/" "$PRINTER_CFG" | grep -qv "cfs-search"
 }
 
 # Everything but PowerScreen, which is optional.
@@ -204,21 +390,27 @@ function start_menu(){
     express_option 1 "Install everything" "recommended"
     express_option 2 "Install, but keep the Creality screen"
     express_option 3 "Let me choose  (advanced menu)"
+    if express_has_something; then
+      actions="$actions remove"
+      express_option 4 "Remove everything"
+    fi
   elif express_has_powerscreen; then
-    actions="all advanced"
+    actions="all remove advanced"
     echo -e " ${green}✓ Everything is installed${white}      version $(get_script_version | sed 's/v//')"
     echo
     express_option 1 "Repair the installation"
-    express_option 2 "Advanced menu  (one module at a time)"
+    express_option 2 "Remove everything"
+    express_option 3 "Advanced menu  (one module at a time)"
   else
-    actions="all keep advanced"
+    actions="all keep remove advanced"
     echo -e " ${green}✓ Installed, with the Creality screen${white}      version $(get_script_version | sed 's/v//')"
     echo
     express_powerscreen_note
     echo
     express_option 1 "Add PowerScreen"
     express_option 2 "Repair the installation"
-    express_option 3 "Advanced menu  (one module at a time)"
+    express_option 3 "Remove everything"
+    express_option 4 "Advanced menu  (one module at a time)"
   fi
   express_option q "Exit"
   echo
@@ -228,13 +420,14 @@ function start_menu(){
     read -p " ${white}Your choice: ${yellow}" choice
     echo -e "${white}"
     case "${choice}" in
-      [1-3]) choice=$(echo "$actions" | cut -d ' ' -f "$choice");;
+      [1-4]) choice=$(echo "$actions" | cut -d ' ' -f "$choice");;
       Q|q) clear; exit 0;;
       *) choice="";;
     esac
     case "${choice}" in
       all) express_run 5; exit 0;;
       keep) express_run 4; exit 0;;
+      remove) express_remove_menu; break;;
       advanced) main_menu; break;;
       *) error_msg "Please select a correct choice!";;
     esac

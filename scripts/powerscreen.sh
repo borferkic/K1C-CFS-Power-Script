@@ -107,6 +107,15 @@ function remove_powerscreen(){
         echo -e "Info: Removing files..."
         rm -f "$KLIPPER_EXTRAS_FOLDER"/powerscreen_module_loader.py "$KLIPPER_EXTRAS_FOLDER"/powerscreen_module_loader.pyc
         rm -f "$KLIPPER_EXTRAS_FOLDER"/powerscreen_config_helper.py "$KLIPPER_EXTRAS_FOLDER"/powerscreen_config_helper.pyc
+        rm -f "$KLIPPER_EXTRAS_FOLDER"/tmcstatus.py "$KLIPPER_EXTRAS_FOLDER"/tmcstatus.pyc
+        rm -f "$KLIPPER_EXTRAS_FOLDER"/calibrate_shaper_config.py "$KLIPPER_EXTRAS_FOLDER"/calibrate_shaper_config.pyc
+        rm -f /lib/libeinfo.so.1 /lib/librc.so.1
+        if [ -L "$PRINTER_DATA_FOLDER"/gcodes/usb ]; then
+          rm -f "$PRINTER_DATA_FOLDER"/gcodes/usb
+        fi
+        if [ -f "$USR_DATA"/powerscreen-backup/"$POWERSCREEN_FT2FONT" ]; then
+          mv "$USR_DATA"/powerscreen-backup/"$POWERSCREEN_FT2FONT" /usr/lib/python3.8/site-packages/matplotlib/
+        fi
         rm -rf "$KLIPPER_CONFIG_FOLDER"/PowerScreen
         rm -f "$KLIPPER_CONFIG_FOLDER"/powerscreen-update.conf
         rm -rf "$POWERSCREEN_FOLDER"

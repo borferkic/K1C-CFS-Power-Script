@@ -22,6 +22,7 @@ function set_paths() {
   # Helper Script #
   HS_FILES="${HELPER_SCRIPT_FOLDER}/files"
   EXPRESS_LOG="$USR_DATA/power-script-install.log"
+  EXPRESS_REMOVED="$USR_DATA/helper-script-backup/everything-removed"
   HS_CONFIG_FOLDER="$PRINTER_DATA_FOLDER/config/Helper-Script"
   HS_BACKUP_FOLDER="$USR_DATA/helper-script-backup"
   
@@ -156,6 +157,7 @@ function set_paths() {
   POWERSCREEN_FOLDER="${USR_DATA}/powerscreen"
   POWERSCREEN_INSTALLER_URL="https://raw.githubusercontent.com/borferkic/K1C-CFS-POWER-SCREEN/main/installer.sh"
   POWERSCREEN_INSTALLER_TMP="/tmp/powerscreen-installer.sh"
+  POWERSCREEN_FT2FONT="ft2font.cpython-38-mipsel-linux-gnu.so"
 
   
   # PowerUI Theme for Fluidd #

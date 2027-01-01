@@ -81,7 +81,7 @@ function info_line() {
 }
 
 function install_msg() {
-  # "Install everything" already asked.
+  # "Install everything" and "Remove everything" already asked.
   if [ "$EXPRESS" = "1" ]; then
     eval "$2=y"
     return
@@ -90,10 +90,18 @@ function install_msg() {
 }
 
 function remove_msg() {
+  if [ "$EXPRESS" = "1" ]; then
+    eval "$2=y"
+    return
+  fi
   read -p "${white} Are you sure you want to remove ${green}${1} ${white}? (${yellow}y${white}/${yellow}n${white}): ${yellow}" $2
 }
 
 function restore_msg() {
+  if [ "$EXPRESS" = "1" ]; then
+    eval "$2=y"
+    return
+  fi
   read -p "${white} Are you sure you want to restore ${green}${1} ${white}? (${yellow}y${white}/${yellow}n${white}): ${yellow}" $2
 }
 

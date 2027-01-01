@@ -21,3 +21,11 @@ function install_boot_animation(){
   sync
   touch "$BOOT_ANIMATION_MARKER"
 }
+
+# Puts the original animation back. The marker stays, so it is not applied again.
+function restore_boot_animation(){
+  [ -f "$BOOT_ANIMATION_BACKUP" ] || return 0
+  rm -rf "$BOOT_ANIMATION_FOLDER"/part0 "$BOOT_ANIMATION_FOLDER"/part1 "$BOOT_ANIMATION_FOLDER"/boot-display.conf
+  tar xzf "$BOOT_ANIMATION_BACKUP" -C "$(dirname "$BOOT_ANIMATION_FOLDER")"
+  sync
+}

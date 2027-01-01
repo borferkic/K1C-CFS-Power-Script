@@ -2,6 +2,19 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.7.0
+
+### Added
+- **Remove everything:** a new option of the start screen takes out PowerScreen and every module, and your printer goes back to how it was before, with the Creality screen and your original settings. If you installed extras, such as Timelapse or OctoEverywhere, it names them before you confirm.
+- It keeps your print files, videos, print history and CFS filaments, and saves a copy of the settings that you had in `/usr/data/helper-script-backup`. If a step fails, run it again and it continues where it stopped.
+- **The original boot animation** comes back with it. If you install everything again later, the Power Script one returns.
+
+### Fixed
+- **Removing PowerScreen** also restores the original Python graphics library and deletes the links that were left behind.
+- **Removing Screws Tilt Adjust Support** deletes its Klipper module on the firmwares that did not have one.
+
+**Tested in a simulation with the K1C firmware,** not yet on a printer.
+
 ## v1.6.2
 
 ### Removed

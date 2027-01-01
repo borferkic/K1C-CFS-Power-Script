@@ -85,6 +85,9 @@ function remove_screws_tilt_adjust(){
       Y|y)
         echo -e "${white}"
         echo -e "Info: Restoring files..."
+        if [ -L "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.py ]; then
+          rm -f "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.py "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.pyc
+        fi
         if [ -f "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.py ]; then
           mv "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.py "$KLIPPER_EXTRAS_FOLDER"
           if [ -f "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.pyc ]; then
