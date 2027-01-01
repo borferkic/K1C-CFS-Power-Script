@@ -46,9 +46,10 @@ function install_moonraker_nginx(){
           rm -f "$PRINTER_DATA_FOLDER"/moonraker.asvc
         fi
         cp "$MOONRAKER_URL3" "$PRINTER_DATA_FOLDER"/moonraker.asvc
-        echo -e "Info: Applying changes from official repo..."
+        echo -e "Info: Downloading the tested version from official repo..."
         cd "$MOONRAKER_FOLDER"/moonraker
-        git stash; git checkout master; git pull
+        git stash; git checkout master; git fetch origin master
+        git reset --hard "$(sed -n 's/^pinned_commit: *//p' "$MOONRAKER_URL2")"
         echo -e "Info: Installing Supervisor Lite..."
         chmod 755 "$SUPERVISOR_URL"
         ln -sf "$SUPERVISOR_URL" "$SUPERVISOR_FILE"

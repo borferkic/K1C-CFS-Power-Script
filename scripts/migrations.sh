@@ -52,6 +52,27 @@ function migrate_fluidd_persistent_files(){
   fi
 }
 
+# Updating Moonraker from Fluidd asks for Python packages that the K1C cannot build, and Moonraker may not
+# start again. Keep the version that is installed, unless the user already pinned one.
+function migrate_moonraker_pin(){
+  [ -f "$MOONRAKER_CFG" ] || return 0
+  if awk '/^\[/ { in_section = ($0 ~ /^\[update_manager moonraker\]/) }
+          in_section && /^pinned_commit[ \t]*:/ { found = 1 }
+          END { exit !found }' "$MOONRAKER_CFG"; then
+    return 0
+  fi
+  local commit
+  commit=$(git --git-dir="$MOONRAKER_FOLDER/moonraker/.git" rev-parse HEAD 2>/dev/null) || return 0
+  echo -e "${white}Info: Keeping Moonraker at the installed version..."
+  if ! grep -q "^\[update_manager moonraker\]" "$MOONRAKER_CFG"; then
+    printf '\n[update_manager moonraker]\n' >> "$MOONRAKER_CFG"
+  fi
+  sed -i "s/^\[update_manager moonraker\].*/&\npinned_commit: ${commit}/" "$MOONRAKER_CFG"
+  echo -e "Info: Restarting Moonraker service..."
+  stop_moonraker
+  start_moonraker
+}
+
 # Version 1.0.1 installed the Y axis fix together with the Power Macros and kept
 # the original printer.cfg in the Power Macros backup. Move what the Bed
 # Coordinates Fix needs to its own backup folder.
@@ -262,6 +283,7 @@ function migrate_cfs_search(){
 function run_migrations(){
   migrate_update_manager_entry
   migrate_fluidd_persistent_files
+  migrate_moonraker_pin
   migrate_remove_kamp
   migrate_split_power_config
   migrate_stepper_y_gcode_max

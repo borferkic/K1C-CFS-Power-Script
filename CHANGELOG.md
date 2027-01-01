@@ -2,6 +2,16 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.5.2
+
+### Fixed
+- **Moonraker stays at a tested version.** The newest Moonraker asks for Python packages that the K1C cannot build, and updating it from Fluidd could leave it without starting. New installations get `v0.11.0-41`, and it is no longer offered as an update. If Moonraker is already installed, the script keeps the version you have and restarts Moonraker once.
+
+### Changed
+- **README:** the versions of Moonraker and Fluidd that are installed, and why.
+
+**To get it:** update the script and run it once. Do not update Moonraker from Fluidd before that.
+
 ## v1.5.1
 
 ### Changed

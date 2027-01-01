@@ -405,6 +405,27 @@ The script checks for a new version every time it starts and offers to update
 itself. Installed components with an update manager entry can also be updated
 from Fluidd or Mainsail (**Settings → Software Updates**).
 
+### Moonraker and Fluidd versions
+
+| Component | Version installed | Updates |
+|---|---|---|
+| Moonraker | `v0.11.0-41` (commit `c390c46`), always the same | Only with a new version of this script, after testing it |
+| Fluidd | The latest official release. Tested with `v1.39.0` | From Fluidd itself, as usual |
+
+> [!WARNING]
+> **Do not update Moonraker by hand, and do not remove `pinned_commit` from `moonraker.conf`.** Moonraker may stop
+> starting, and without it Fluidd, Mainsail and PowerScreen lose the connection with the printer.
+
+**Why Moonraker stays at one version.** The K1C comes with Python 3.8 and has no compiler. Since August 2026 the
+Python packages that Moonraker asks for are meant for newer versions of Python. The code of `v0.11.0-41` works on the K1C with the
+packages that this script brings, but the *Update* button of Fluidd also tries to build the new packages on the printer.
+It cannot, it can fill the system partition, and Moonraker does not start again. This happened on a real K1C.
+
+**Why Fluidd is not fixed.** It is only web files, with nothing to build on the printer. The CFS card and the themes
+are kept when it is updated.
+
+**If Moonraker is already installed,** the script keeps the version you have and only stops its updates.
+
 ## Menus
 
 | Menu | Content |
