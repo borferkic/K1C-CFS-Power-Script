@@ -2,6 +2,15 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.5.0
+
+### Added
+- **CFS Search Pause.** Without the CFS, Klipper kept looking for it without stopping and filled `klippy.log` with the attempts. It now waits while the USB adapter of the CFS is unplugged, and searches again within 5 seconds when you plug it in. It is installed the next time the script starts, restarts Klipper once and does not change any file of the firmware. To take it out, use the Remove menu, option 21: it stays removed.
+
+Checked in simulation with the Klipper modules of firmware 2.3.5.34 and a simulated CFS, not on the printer yet.
+
+**To get it:** update the script and run it once.
+
 ## v1.4.8
 
 ### Changed

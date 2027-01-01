@@ -246,6 +246,19 @@ function migrate_remove_kamp(){
   restart_klipper
 }
 
+# Klipper looks for the CFS only while it is plugged in, unless the user removed the module. It is also
+# linked again when a firmware update deletes it: Klipper does not start without it.
+function migrate_cfs_search(){
+  [ ! -f "$CFS_SEARCH_REMOVED" ] || return 0
+  cfs_search_supported || return 0
+  if [ -f "$CFS_SEARCH_MODULE_FILE" ] && [ -f "$CFS_SEARCH_FILE" ] && \
+     grep -q "^\[include Helper-Script/cfs-search\.cfg\]" "$PRINTER_CFG"; then
+    return 0
+  fi
+  echo -e "${white}Info: Installing CFS Search Pause..."
+  apply_cfs_search
+}
+
 function run_migrations(){
   migrate_update_manager_entry
   migrate_fluidd_persistent_files
@@ -258,4 +271,5 @@ function run_migrations(){
   migrate_fluidd_power_theme
   migrate_fluidd_cfs_panel
   migrate_cfs_custom_filaments
+  migrate_cfs_search
 }

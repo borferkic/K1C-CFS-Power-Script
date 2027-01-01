@@ -179,6 +179,13 @@ function set_paths() {
   CFS_CUSTOM_MATERIALS_FILE="${HS_CONFIG_FOLDER}/cfs-custom-materials.json"
   CFS_MATERIAL_DB_FILE="/usr/data/creality/userdata/box/material_database.json"
 
+  # CFS Search Pause #
+  CFS_SEARCH_FILE="${HS_CONFIG_FOLDER}/cfs-search.cfg"
+  CFS_SEARCH_URL="${HS_FILES}/cfs-search/cfs-search.cfg"
+  CFS_SEARCH_MODULE_FILE="${KLIPPER_EXTRAS_FOLDER}/cfs_search.py"
+  CFS_SEARCH_MODULE_URL="${HS_FILES}/cfs-search/cfs_search.py"
+  CFS_SEARCH_REMOVED="${HS_BACKUP_FOLDER}/cfs-search-removed"
+
   # CFS Panel for Fluidd #
   FLUIDD_CFS_PANEL_FILE="${USR_DATA}/fluidd/power-cfs-panel.js"
   FLUIDD_CFS_PANEL_URL="${HS_FILES}/fluidd-cfs-panel/power-cfs-panel.js"

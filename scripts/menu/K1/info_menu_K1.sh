@@ -60,6 +60,7 @@ function info_menu_ui_k1() {
   subtitle '•CFS:'
   info_line "$(check_file_k1 "$CFS_DIAG_FILE")" 'CFS Diagnostics'
   info_line "$(check_file_k1 "$CFS_MATERIALS_FILE")" 'CFS Custom Filaments'
+  info_line "$(check_file_k1 "$CFS_SEARCH_FILE")" 'CFS Search Pause'
   hr
   subtitle '•CUSTOMIZATION:'
   info_line "$(check_file_k1 "$CREALITY_WEB_FILE")" 'Creality Web Interface'

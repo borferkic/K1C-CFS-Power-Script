@@ -40,6 +40,7 @@ function remove_menu_ui_k1() {
   subtitle '•CFS:'
   menu_option '19' 'Remove' 'CFS Diagnostics'
   menu_option '20' 'Remove' 'CFS Custom Filaments'
+  menu_option '21' 'Remove' 'CFS Search Pause'
   hr
   inner_line
   hr
@@ -208,6 +209,12 @@ function remove_menu_k1() {
           error_msg "CFS Custom Filaments is not installed!"
         else
           run "remove_cfs_custom_filaments" "remove_menu_ui_k1"
+        fi;;
+      21)
+        if [ ! -f "$CFS_SEARCH_FILE" ]; then
+          error_msg "CFS Search Pause is not installed!"
+        else
+          run "remove_cfs_search" "remove_menu_ui_k1"
         fi;;
       B|b)
         clear; main_menu; break;;

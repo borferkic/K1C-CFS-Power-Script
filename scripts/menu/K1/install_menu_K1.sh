@@ -40,6 +40,7 @@ function install_menu_ui_k1() {
   subtitle '•CFS:'
   menu_option '19' 'Install' 'CFS Diagnostics'
   menu_option '20' 'Install' 'CFS Custom Filaments'
+  menu_option '21' 'Install' 'CFS Search Pause'
   hr
   inner_line
   hr
@@ -212,6 +213,14 @@ function install_menu_k1() {
           error_msg "The CFS material database was not found on this printer!"
         else
           run "install_cfs_custom_filaments" "install_menu_ui_k1"
+        fi;;
+      21)
+        if [ -f "$CFS_SEARCH_FILE" ]; then
+          error_msg "CFS Search Pause is already installed!"
+        elif ! cfs_search_supported; then
+          error_msg "The CFS configuration was not found on this printer!"
+        else
+          run "install_cfs_search" "install_menu_ui_k1"
         fi;;
       B|b)
         clear; main_menu; break;;

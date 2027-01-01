@@ -32,6 +32,7 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 - **Bed mesh and purge line switches.** Part of the Power Macros: choose in Fluidd whether each print measures the bed (off, adaptive or full) and where it purges (see [Bed mesh and purge line switches](#bed-mesh-and-purge-line-switches)).
 - **Custom boot animation.** A lightning bolt strikes the Creality logo, the Power Script logo flashes in, "POWER" assembles and "SCRIPT" is typed, with the "LOADING..." text at the top right. Applied automatically the first time the script runs, with the original animation backed up.
 - **CFS Diagnostics and USB auto-recovery (beta).** The random disconnection of the CFS is a critical fault of the printer with the CFS; this module records it and tries to recover from it. The CFS box sometimes shows as disconnected because the USB-serial adapter drops or its read channel stalls, and the Creality firmware does not recover. A small service **monitors the work of the CFS**: it logs every drop with its probable cause and, when the box stays disconnected, resets the USB adapter by software (never while printing). Its log can be switched off, downloaded and deleted from the **CFS DIAGNOSTICS** button of the Fluidd card.
+- **CFS Search Pause.** Without the CFS, the Creality firmware keeps looking for it and writes every attempt in `klippy.log`. Klipper now waits while the USB adapter of the CFS is unplugged and searches again when you plug it in (see [CFS Search Pause](#cfs-search-pause)).
 - **Camera on and off, to take the video traffic off the CFS.** The camera and the USB adapter of the CFS share one USB hub, and the drops of the adapter (`disabled by hub (EMI?)`) that disconnect the CFS box and leave the buffer blocked are being investigated together with the camera traffic: it is **not proven** to be the cause, but it is the easiest thing to switch off to find out. The Power Macros add `CAMERA_OFF` and `CAMERA_ON`, and PowerScreen has a **camera icon at the top right** of the title bar: tap it to turn the camera off or on, no SSH needed (see [Camera off and on](#camera-off-and-on-important-for-cfs-disconnections)).
 - **CFS card for Fluidd.** A card in the Fluidd dashboard with the four slots of the CFS (a spool in the real color, the material, the remaining filament and the loaded slot) and the humidity and temperature of the box. Click a spool to change its material and color. It can be undocked and dragged anywhere. It talks to Moonraker only: it does not need the Creality web server.
 - **CFS custom filaments.** Most spools have no RFID tag, so the CFS does not know what they are. Add filaments of your own (brand, name, material, temperatures and color) to the material database from the *New filament* button of the card, and PowerScreen and Fluidd show what each spool really is.
@@ -376,6 +377,20 @@ Most spools have no RFID tag, so the CFS does not know what they are and they sh
 Requirement: *Klipper Gcode Shell Command* must be installed (the install adds an `include` to `printer.cfg` and restarts Klipper).
 `[Remove] Menu → 20) Remove CFS Custom Filaments` removes the macros but **keeps your filaments** in the database. To take them all out: `sh /usr/data/helper-script/files/cfs-materials/cfs_materials.sh remove-all`.
 
+### CFS Search Pause
+
+Without the CFS, Klipper looks for the box without stopping: a round of about 31 seconds, with its messages in `klippy.log` and in the log of CFS Diagnostics. This module makes it wait while the USB adapter of the CFS is not there. When you plug the CFS in, Klipper searches again within 5 seconds, without a restart.
+
+- **Installed automatically** the next time the script starts, on printers with the CFS configuration (`[auto_addr]` in `box.cfg`). Klipper restarts once. If you remove it, it stays removed until you install it again.
+- **After unplugging the CFS** Klipper needs about 2 minutes to mark it as disconnected, and about 5 minutes after starting without it. The search stops then.
+- **What it does not stop:** two messages per second of the firmware (`HEART_PROCESS` and `CHeck connect`).
+- **It does not change any file of the firmware.** It is a small Klipper module, `cfs_search.py`, linked in `klippy/extras`. If a firmware update deletes it, Klipper reports that `[cfs_search]` is not valid: start the script once and it is linked again.
+
+```text
+[Install] Menu → 21) Install CFS Search Pause
+[Remove] Menu → 21) Remove CFS Search Pause
+```
+
 ### Boot animation
 
 The first time the script runs it replaces the boot animation in
@@ -394,8 +409,8 @@ from Fluidd or Mainsail (**Settings → Software Updates**).
 
 | Menu | Content |
 |---|---|
-| `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Mainsail, 4 Entware, 5 Klipper Gcode Shell Command, 6 Power Macros, 7 Bed Coordinates Fix, 8 Buzzer Support, 9 Nozzle Cleaning Fan Control, 10 Save Z-Offset Macros, 11 Screws Tilt Adjust Support, 12 M600 Support, 13 Git Backup, 14 Moonraker Timelapse, 15 Camera Support, 16 OctoEverywhere, 17 Moonraker Obico, 18 Mobileraker Companion, 19 CFS Diagnostics, 20 CFS Custom Filaments |
-| `[Remove]` | The same 20 entries |
+| `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Mainsail, 4 Entware, 5 Klipper Gcode Shell Command, 6 Power Macros, 7 Bed Coordinates Fix, 8 Buzzer Support, 9 Nozzle Cleaning Fan Control, 10 Save Z-Offset Macros, 11 Screws Tilt Adjust Support, 12 M600 Support, 13 Git Backup, 14 Moonraker Timelapse, 15 Camera Support, 16 OctoEverywhere, 17 Moonraker Obico, 18 Mobileraker Companion, 19 CFS Diagnostics, 20 CFS Custom Filaments, 21 CFS Search Pause |
+| `[Remove]` | The same 21 entries |
 | `[Customize & PowerScreen]` | 1 Install / 2 Remove PowerScreen, 3 Remove / 4 Restore the Creality Web Interface, 5 Creality Dynamic Logos for Fluidd, 6 PowerUI Theme for Fluidd, 7 Install / 8 Remove CFS Panel for Fluidd |
 | `[Backup & Restore]` | Klipper configuration files and Moonraker database |
 | `[Tools]` | Klipper configuration updates, camera settings, service restarts, Entware updates, cache and log cleanup, firmware restore and factory reset |
