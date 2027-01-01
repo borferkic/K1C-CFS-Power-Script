@@ -1,12 +1,16 @@
-# Stops looking for the CFS while its USB adapter is unplugged, and makes the CFS use the temperatures
-# of the slicer.
+# Stops looking for the CFS while its USB adapter is unplugged, makes the CFS use the temperatures of
+# the slicer, and keeps it feeding when its USB connection drops during a print.
 #
 # This file may be distributed under the terms of the GNU GPLv3 license.
 import logging
 import os
 import re
+import sys
 
 CHECK_INTERVAL = 5.
+FEED_INTERVAL = 5.
+FEED_TIMEOUT = 30.
+REFILL_LENGTH = 20
 
 
 class CfsSearch:
@@ -19,6 +23,7 @@ class CfsSearch:
         self.port = config.getsection('serial_485 serial485').get('serial')
         self.printer.register_event_handler('klippy:connect', self._handle_connect)
         CfsTemps(self.printer)
+        CfsFeed(self.printer)
 
     def _handle_connect(self):
         auto_addr = self.printer.lookup_object('auto_addr')
@@ -111,15 +116,88 @@ class CfsTemps:
         self.print_temp = current
         return last, current, max([flush] + [self.stock_temp(t) for t in (last_tnn, tnn) if t])
 
-    # Every purge ends here, with the nozzle still over the purge chute.
+    # Every purge ends here, with the nozzle next to the purge chute. It drips while it cools down, so
+    # wait over the chute and fill it again before cleaning it.
     def _extrude(self, length, velocity, temp, *args, **kwargs):
         done = self.stock_extrude(length, velocity, temp, *args, **kwargs)
         target, self.print_temp = self.print_temp, 0
         if done and length > 0 and target and temp > target:
             self.gcode.run_script_from_command(
-                'M104 S%d\nTEMPERATURE_WAIT SENSOR=extruder MAXIMUM=%d' % (target, target + 1))
+                'G90\nG0 Y%.2f F8000\nM104 S%d\nTEMPERATURE_WAIT SENSOR=extruder MAXIMUM=%d\n'
+                'SAVE_GCODE_STATE NAME=cfs_refill\nM83\nG1 E%d F180\nM400\n'
+                'RESTORE_GCODE_STATE NAME=cfs_refill'
+                % (self.action.boxcfg.extrude_pos_y, target, target + 1, REFILL_LENGTH))
             self.action.strike_clean_box()
         return done
+
+
+# When the CFS connects again after a cut, the firmware sends it to idle even during a print, and the
+# extruder ends up printing in the air. Keep it feeding, and pause the print when it does not come back.
+class CfsFeed:
+    def __init__(self, printer):
+        self.printer = printer
+        self.reactor = printer.get_reactor()
+        self.feeding = self.lost = None
+        printer.register_event_handler('klippy:ready', self._handle_ready)
+
+    def _handle_ready(self):
+        try:
+            box = self.printer.lookup_object('box')
+            self.sdcard = self.printer.lookup_object('virtual_sdcard')
+            self.gcode = self.printer.lookup_object('gcode')
+            self.action = box.box_action
+            self.stock_set_mode = self.action.communication_set_box_mode
+            self.stock_check = box.box_connect_state_check
+        except Exception:
+            logging.exception('cfs_search: the CFS will not feed again after a cut')
+            return
+        self.action.communication_set_box_mode = self._set_mode
+        box.box_connect_state_check = self._check
+
+    # What the commands of the print ask for is what the CFS has to be doing. The idle after a cut comes
+    # from a background task instead: the reactor is the caller (the firmware itself leaves no frames).
+    def _set_mode(self, addr, m, num='0'):
+        if sys._getframe(1).f_code.co_name != 'invoke':
+            self.feeding = (addr, m, num) if m == 'PRINT' else None
+        elif m == 'IDLE' and self.feeding and self.sdcard.is_active():
+            logging.info('cfs_search: the CFS is back, keep feeding %s', self.feeding)
+            return self.stock_set_mode(*self.feeding)
+        return self.stock_set_mode(addr, m, num)
+
+    # Last step of every round of the process of the firmware that watches the CFS, once a second.
+    def _check(self):
+        self.stock_check()
+        try:
+            self._keep_feeding()
+        except Exception:
+            logging.exception('cfs_search')
+
+    def _keep_feeding(self):
+        if not self.feeding or not self.sdcard.is_active():
+            self.lost = None
+            return
+        box = self.action.box_state.Tn_data['T%d' % self.feeding[0]]
+        connected = box['state'] == 'connect'
+        if connected and str(box['mode']) == '2':
+            self.lost = None
+            return
+        now = self.reactor.monotonic()
+        if self.lost is None:
+            self.lost = now
+            self.retry = now + FEED_INTERVAL
+        if connected and now >= self.retry:
+            self.retry = now + FEED_INTERVAL
+            self.stock_set_mode(*self.feeding)
+        if now - self.lost > FEED_TIMEOUT:
+            self.lost = None
+            self.reactor.register_callback(self._pause)
+
+    def _pause(self, eventtime):
+        try:
+            self.gcode.respond_info('The CFS stopped feeding and did not come back: print paused')
+            self.gcode.run_script('PAUSE')
+        except Exception:
+            logging.exception('cfs_search')
 
 
 def load_config(config):

@@ -2,6 +2,20 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.8.2
+
+### Fixed
+- **The CFS keeps feeding when its USB connection drops for a moment during a print.** When the CFS connected again, the Creality firmware sent it to idle even with a print running, and the printer could go on printing in the air. Now the CFS keeps feeding the same spool.
+- **The print pauses if the CFS does not come back.** After about 30 seconds without feeding, the print is paused and the console of Fluidd says why.
+- **The nozzle no longer goes back to the part half empty after a purge.** It drips while it cools down, so now it waits over the purge chute, pushes 20 mm of filament at the print temperature, wipes the nozzle and then goes back.
+
+### Good to know
+- Every filament change where the nozzle has to cool down uses 20 mm more of filament and takes about 7 seconds more.
+- This does not prevent the USB drops themselves. If one happens in the middle of a filament change, the Creality firmware still handles it.
+- This is part of the **CFS Search Pause** module. If you removed it, install it again to get these changes.
+
+**Tested on a PC with the CFS code of the K1C firmware,** not yet in a print.
+
 ## v1.8.1
 
 ### Fixed
