@@ -182,6 +182,7 @@ function set_paths() {
   # CFS Panel for Fluidd #
   FLUIDD_CFS_PANEL_FILE="${USR_DATA}/fluidd/power-cfs-panel.js"
   FLUIDD_CFS_PANEL_URL="${HS_FILES}/fluidd-cfs-panel/power-cfs-panel.js"
+  FLUIDD_CFS_PANEL_REMOVED="${HS_BACKUP_FOLDER}/fluidd-cfs-panel-removed"
 
 }
 

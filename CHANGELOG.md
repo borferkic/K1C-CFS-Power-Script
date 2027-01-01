@@ -2,6 +2,21 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.6
+
+### Changed
+- **The CFS panel and the PowerUI theme are added to Fluidd automatically.** Installing Fluidd now adds the CFS panel too. If Fluidd is already installed, the script adds the panel and the theme when they are missing, the next time it starts. The theme you use is not changed.
+- **Removing the CFS panel is remembered.** It stays removed until you install it again (Customize menu, option 7). If you removed it with an older version, it is added once more.
+
+### Fixed
+- **Fluidd themes:** the script could leave the Fluidd `config.json` with permissions that the web server cannot read.
+
+Without the CFS connected, the card stays in the dashboard and says *CFS disconnected*.
+
+Checked in simulation with Fluidd v1.39.0, not on the printer yet.
+
+**To get it:** update the script, run it once, close every Fluidd tab and open it again.
+
 ## v1.4.5
 
 ### Fixed

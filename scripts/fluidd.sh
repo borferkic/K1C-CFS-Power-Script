@@ -47,6 +47,7 @@ function install_fluidd(){
         start_moonraker
         echo -e "Info: Applying the PowerUI theme (default for Fluidd)..."
         apply_power_script_theme installed
+        migrate_fluidd_cfs_panel
         ok_msg "Fluidd has been installed successfully!"
         echo -e "   You can now connect to Fluidd Web Interface with ${yellow}http://$(check_ipaddress):4408${white}"
         return;;

@@ -175,25 +175,29 @@ function migrate_fluidd_logos(){
   fi
 }
 
-# A Fluidd update replaces config.json and the PowerUI theme disappears.
-# Add the preset back (the selected theme is not changed).
+# The PowerUI theme is always available in Fluidd. Add it when it is missing: Fluidd was installed
+# before the theme existed, or an update replaced config.json (the selected theme is not changed).
 function migrate_fluidd_power_theme(){
-  [ -f "$FLUIDD_THEME_LOGO_FILE" ] || return 0
   [ -f "$FLUIDD_FOLDER/config.json" ] || return 0
+  [ -f "$FLUIDD_THEME_LOGO_FILE" ] || copy_power_script_theme_files
   if ! jq -e '[.themePresets[]? | select(.name == "PowerUI")] | length > 0' "$FLUIDD_FOLDER/config.json" > /dev/null 2>&1; then
     echo -e "${white}Info: Adding the PowerUI theme to the Fluidd config.json file..."
     add_power_script_theme_preset || true
   fi
 }
 
-# A Fluidd update replaces index.html and the CFS panel tag disappears. Add it back and
-# refresh the panel when this version of the script brings a newer one.
+# The CFS panel is part of Fluidd unless the user removed it. Add it when it is missing, refresh it
+# when this version of the script brings a newer one, and add the tag back after a Fluidd update
+# replaces index.html.
 function migrate_fluidd_cfs_panel(){
-  [ -f "$FLUIDD_CFS_PANEL_FILE" ] || return 0
   [ -f "$FLUIDD_FOLDER/index.html" ] || return 0
+  if [ ! -f "$FLUIDD_CFS_PANEL_FILE" ] && [ -f "$FLUIDD_CFS_PANEL_REMOVED" ]; then
+    return 0
+  fi
   if [ -f "$FLUIDD_CFS_PANEL_URL" ] && ! cmp -s "$FLUIDD_CFS_PANEL_URL" "$FLUIDD_CFS_PANEL_FILE"; then
-    echo -e "${white}Info: Updating the CFS panel for Fluidd..."
+    echo -e "${white}Info: Copying the CFS panel for Fluidd..."
     cp "$FLUIDD_CFS_PANEL_URL" "$FLUIDD_CFS_PANEL_FILE"
+    chmod 644 "$FLUIDD_CFS_PANEL_FILE"
   fi
   if ! grep -q "POWER_CFS_PANEL_START" "$FLUIDD_FOLDER/index.html"; then
     echo -e "${white}Info: Adding the CFS panel to the Fluidd page..."

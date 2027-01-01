@@ -28,7 +28,7 @@ function add_creality_theme_presets(){
   [ -f "$cfg" ] || return 1
   jq --argjson presets "$FLUIDD_LOGO_PRESETS" \
     '.themePresets = ((.themePresets // []) | map(select(.name != "Creality V1" and .name != "Creality V2" and .name != "Creality")) + $presets)' \
-    "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"
+    "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg" && chmod 644 "$cfg"
 }
 
 # Makes the Creality theme the one Fluidd uses, through the Moonraker database

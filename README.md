@@ -20,7 +20,7 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 
 > [!IMPORTANT]
 > **Install Fluidd to use the CFS widget and everything around it.** The **CFS card** (the four spools, editing a spool, adding your own filaments) and its **CFS DIAGNOSTICS** window (service, log, USB auto-recovery, download and delete the log) live in the Fluidd dashboard. They are not available in Mainsail or without a web interface.
-> Install Fluidd first (`[Install] Menu → 2) Install Fluidd`, which needs Moonraker and Nginx from option 1) and then the card with `[Customize & PowerScreen] Menu → 7) Install CFS Panel for Fluidd`; the installer refuses to add the card if Fluidd is missing.
+> Install Fluidd first (`[Install] Menu → 2) Install Fluidd`, which needs Moonraker and Nginx from option 1); the card is added with it.
 > Without Fluidd the CFS modules still work from the console and the macros (`CFS_DIAG_*`, `CFS_ADD_MATERIAL`...) and PowerScreen shows the spools on the printer screen, but you will not have the widget.
 
 ## Features
@@ -290,7 +290,7 @@ Fluidd theme settings. Close the Fluidd tabs and clear the browser cache if the 
 Adds the **PowerUI** theme to Fluidd and selects it: the Power Script logo in the top bar and as the faint
 background logo of the page (Fluidd's own *background logo* setting), and the Power Script green (`#4ADE80`) as the accent
 color. **It is applied automatically every time you install Fluidd from this script**, so it is the default theme; choose
-another one in the Fluidd theme settings if you prefer. If Fluidd is already installed, run this option once to add the theme.
+another one in the Fluidd theme settings if you prefer. If Fluidd is already installed, the script adds the theme to its list the next time it starts, without changing the one you use; run this option to select it.
 It is added to the Fluidd `config.json` without replacing it, so the themes of your Fluidd version and the Creality one
 are kept. If a Fluidd update removes it, the script adds it back the next time it starts.
 
@@ -305,6 +305,8 @@ Fluidd theme settings. Close the Fluidd tabs and clear the browser cache if the 
 ```text
 [Customize & PowerScreen] Menu → 7) Install CFS Panel for Fluidd
 ```
+
+**It is added automatically with Fluidd**, and to a Fluidd that is already installed the next time the script starts. If you remove it, it stays removed until you run this option.
 
 Adds a card to the Fluidd dashboard with the look of Fluidd's own cards (see the [screenshots](#cfs-card-for-fluidd) above):
 

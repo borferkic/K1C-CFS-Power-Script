@@ -30,7 +30,7 @@ function add_power_script_theme_preset(){
   [ -f "$cfg" ] || return 1
   jq --argjson presets "$POWER_THEME_PRESETS" \
     '.themePresets = ((.themePresets // []) | map(select(.name != "Power Script" and .name != "PowerUI")) + $presets)' \
-    "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"
+    "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg" && chmod 644 "$cfg"
 }
 
 # Makes the PowerUI theme the one Fluidd uses, through the Moonraker database
@@ -54,6 +54,7 @@ function select_power_script_theme(){
 # its own "background logo" setting on, as a faint watermark over the page.
 function copy_power_script_theme_files(){
   cp "$FLUIDD_THEME_LOGO_URL" "$FLUIDD_FOLDER"/logo_power_script.svg
+  chmod 644 "$FLUIDD_FOLDER"/logo_power_script.svg
 }
 
 # Installs the files, adds the preset and selects it. Used by the menu, by the reapply

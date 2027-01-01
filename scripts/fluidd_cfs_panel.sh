@@ -71,10 +71,11 @@ function apply_cfs_panel(){
     error_msg "Unable to update the Fluidd index.html file!"
     return
   fi
+  rm -f "$FLUIDD_CFS_PANEL_REMOVED"
   ok_msg "CFS Panel for Fluidd has been ${done_word} successfully!"
   echo -e "   Close every Fluidd tab and open it again (twice if it is not there yet:"
   echo -e "   the browser updates its cached copy of Fluidd first)."
-  echo -e "   The card only appears when the CFS is present. Undock it with the button in its title bar."
+  echo -e "   Without the CFS the card says CFS disconnected. Undock it with the button in its title bar."
 }
 
 function install_fluidd_cfs_panel(){
@@ -127,6 +128,9 @@ function remove_fluidd_cfs_panel(){
         echo -e "Info: Removing the CFS panel from the Fluidd page..."
         remove_cfs_panel_tag
         rm -f "$FLUIDD_CFS_PANEL_FILE"
+        # The panel is installed by default: remember that it is not wanted.
+        mkdir -p "$HS_BACKUP_FOLDER"
+        touch "$FLUIDD_CFS_PANEL_REMOVED"
         ok_msg "CFS Panel for Fluidd has been removed successfully!"
         echo -e "   Close every Fluidd tab and open it again."
         return;;
