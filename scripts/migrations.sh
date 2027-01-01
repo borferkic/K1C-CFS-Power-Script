@@ -175,14 +175,19 @@ function migrate_fluidd_logos(){
   fi
 }
 
-# The PowerUI theme is always available in Fluidd. Add it when it is missing: Fluidd was installed
-# before the theme existed, or an update replaced config.json (the selected theme is not changed).
+# The PowerUI theme is the first of the Fluidd list. Add it again when it is not: Fluidd was installed
+# before the theme existed, or an update replaced config.json. It is also the default theme: it is
+# selected when nobody has chosen one, and the theme that the user chose is never changed.
 function migrate_fluidd_power_theme(){
   [ -f "$FLUIDD_FOLDER/config.json" ] || return 0
   [ -f "$FLUIDD_THEME_LOGO_FILE" ] || copy_power_script_theme_files
-  if ! jq -e '[.themePresets[]? | select(.name == "PowerUI")] | length > 0' "$FLUIDD_FOLDER/config.json" > /dev/null 2>&1; then
+  if ! jq -e '.themePresets[0].name == "PowerUI"' "$FLUIDD_FOLDER/config.json" > /dev/null 2>&1; then
     echo -e "${white}Info: Adding the PowerUI theme to the Fluidd config.json file..."
     add_power_script_theme_preset || true
+  fi
+  if fluidd_theme_not_chosen; then
+    echo -e "${white}Info: Selecting the PowerUI theme in Fluidd..."
+    select_power_script_theme || true
   fi
 }
 

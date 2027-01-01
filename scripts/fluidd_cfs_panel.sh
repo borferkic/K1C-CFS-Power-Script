@@ -15,8 +15,8 @@ function fluidd_cfs_panel_message(){
   echo -e " │ ${cyan}Adds a card to the Fluidd dashboard with the four CFS slots    ${white}│"
   echo -e " │ ${cyan}(a spool in the real color, the material and the remaining     ${white}│"
   echo -e " │ ${cyan}filament), the loaded slot, and the humidity and temperature   ${white}│"
-  echo -e " │ ${cyan}of the box. It can be undocked and dragged anywhere. It is     ${white}│"
-  echo -e " │ ${cyan}read only and reads Moonraker: it does not need the Creality   ${white}│"
+  echo -e " │ ${cyan}of the box. Click a spool to edit it. The card can be moved.   ${white}│"
+  echo -e " │ ${cyan}It talks to Moonraker only: it does not need the Creality      ${white}│"
   echo -e " │ ${cyan}web server and it does not change Klipper.                     ${white}│"
   hr
   bottom_line

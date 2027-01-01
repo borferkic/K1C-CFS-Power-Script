@@ -31,6 +31,9 @@ MCU_VERSION_485_FILE="${CFS_DIAG_MCU_VERSION_485_FILE:-/tmp/.485_mcu_version}"
 MCU_UTIL_485="${CFS_DIAG_MCU_UTIL_485:-/usr/bin/mcu_util_485}"
 SYSTEM_VERSION_FILE="${CFS_DIAG_SYSTEM_VERSION_FILE:-/usr/data/creality/userdata/config/system_version.json}"
 POLL_SECONDS="${CFS_DIAG_POLL_SECONDS:-5}"
+# Slower checks once the CFS has been unplugged (no USB adapter) for IDLE_AFTER seconds.
+IDLE_POLL_SECONDS="${CFS_DIAG_IDLE_POLL_SECONDS:-60}"
+IDLE_AFTER="${CFS_DIAG_IDLE_AFTER:-300}"
 MAX_LOG_BYTES="${CFS_DIAG_MAX_LOG_BYTES:-1048576}"
 SNAPSHOT_MIN_GAP="${CFS_DIAG_SNAPSHOT_MIN_GAP:-60}"
 # Auto-recovery of the USB-serial adapter (off unless AUTORECOVER_FILE exists, see "autorecover on").
@@ -439,11 +442,21 @@ tick() {
 
   if [ "$box" != "$PREV_BOX" ]; then
     log "box.state: $PREV_BOX -> $box"
-    if [ "$box" = "disconnect" ] && [ "$PREV_BOX" != "disconnect" ] \
-       && [ "$PREV_BOX" != "no-api" ] && [ "$PREV_BOX" != "init" ]; then
-      open_event "$serial"
-    elif [ "$EVENT_OPEN" = "1" ] && [ "$box" != "disconnect" ] && [ "$box" != "no-api" ]; then
-      close_event "$serial" "$print"
+    # While Klipper starts the state is "None" and then "disconnect" until the box answers. With the
+    # CFS unplugged that is not a disconnection: it only counts if the box was connected before, or if
+    # its adapter is there.
+    if [ "$box" = "connect" ]; then
+      [ "$EVENT_OPEN" = "1" ] && close_event "$serial" "$print"
+      WAS_CONNECTED=1
+    elif [ "$box" = "disconnect" ] && [ "$PREV_BOX" != "no-api" ] && [ "$PREV_BOX" != "init" ]; then
+      if [ "$EVENT_OPEN" = "1" ]; then
+        # Klipper was restarted during the event: the auto-recovery can try again.
+        EVENT_ATTEMPTS=0
+        GAVE_UP=0
+      elif [ "$WAS_CONNECTED" = "1" ] || [ "$serial" = "present" ]; then
+        open_event "$serial"
+      fi
+      WAS_CONNECTED=0
     fi
     PREV_BOX="$box"
   fi
@@ -484,6 +497,7 @@ run_loop() {
   PREV_SERIAL="init"
   PREV_VERSIONS=""
   EVENT_OPEN=0
+  WAS_CONNECTED=0
   EVENT_SERIAL_MISSING=no
   EVENT_ATTEMPTS=0
   GAVE_UP=0
@@ -499,7 +513,13 @@ run_loop() {
   write_snapshot "STARTUP" "full"
   while true; do
     tick
-    sleep "$POLL_SECONDS"
+    wait_seconds="$POLL_SECONDS"
+    if [ "$PREV_SERIAL" = "missing" ] && [ $(( $(now_epoch) - SERIAL_MISSING_AT )) -ge "$IDLE_AFTER" ]; then
+      wait_seconds="$IDLE_POLL_SECONDS"
+    fi
+    # In the background, so that stopping the service does not have to wait for it.
+    sleep "$wait_seconds" &
+    wait $!
   done
 }
 

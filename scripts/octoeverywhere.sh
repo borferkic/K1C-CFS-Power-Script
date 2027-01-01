@@ -26,12 +26,12 @@ function install_octoeverywhere(){
 		  echo -e "Info: OctoEverywhere is already installed. Download skipped."
 		else
           echo -e "Info: Downloading OctoEverywhere..."
-          git config --global http.sslVerify false
-          git clone "$OCTOEVERYWHERE_URL" "$OCTOEVERYWHERE_FOLDER"
+          # The certificate check is skipped for this installation only, never in the Git configuration.
+          GIT_SSL_NO_VERIFY=true git clone "$OCTOEVERYWHERE_URL" "$OCTOEVERYWHERE_FOLDER"
 		fi
 		echo -e "Info: Running OctoEverywhere installer..."
 		cd "$OCTOEVERYWHERE_FOLDER"
-		sh ./install.sh
+		GIT_SSL_NO_VERIFY=true sh ./install.sh
         ok_msg "OctoEverywhere has been installed successfully!"
         return;;
       N|n)

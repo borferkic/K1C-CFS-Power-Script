@@ -64,10 +64,10 @@ Guilouz, adapted to the K1C and to the CFS firmware.
    git clone --depth 1 https://github.com/borferkic/K1C-CFS-Power-Script.git /usr/data/helper-script
    ```
 
-   If cloning fails with an SSL error, run this command and clone again:
+   If cloning fails with an SSL error, skip the certificate check for this download only:
 
    ```sh
-   git config --global http.sslVerify false
+   GIT_SSL_NO_VERIFY=true git clone --depth 1 https://github.com/borferkic/K1C-CFS-Power-Script.git /usr/data/helper-script
    ```
 
 3. Run the script:
@@ -290,7 +290,7 @@ Fluidd theme settings. Close the Fluidd tabs and clear the browser cache if the 
 Adds the **PowerUI** theme to Fluidd and selects it: the Power Script logo in the top bar and as the faint
 background logo of the page (Fluidd's own *background logo* setting), and the Power Script green (`#4ADE80`) as the accent
 color. **It is applied automatically every time you install Fluidd from this script**, so it is the default theme; choose
-another one in the Fluidd theme settings if you prefer. If Fluidd is already installed, the script adds the theme to its list the next time it starts, without changing the one you use; run this option to select it.
+another one in the Fluidd theme settings if you prefer. If Fluidd is already installed, the script adds the theme at the top of its list the next time it starts, and selects it only if you never chose a theme; run this option to select it.
 It is added to the Fluidd `config.json` without replacing it, so the themes of your Fluidd version and the Creality one
 are kept. If a Fluidd update removes it, the script adds it back the next time it starts.
 
@@ -341,6 +341,7 @@ and, when you answer yes, USB Camera Support to use a third-party USB camera
 
 Installs a small service (`/usr/data/helper-script/files/cfs-diag/cfs_diag.sh`) that watches the CFS box through Moonraker and writes `/usr/data/printer_data/logs/cfs_diag.log`.
 
+- **How often it checks:** every 5 seconds, and every 60 seconds once the CFS has been unplugged for 5 minutes.
 - **What it records:** every time the box goes from `connect` to `disconnect`, a snapshot with the state of the USB adapter, the kernel log and the Klipper log, the duration, and the probable cause (the USB hub disabling the adapter port, the adapter read channel stalling with `urb stopped: -32`, the adapter disappearing, or communication timeouts). A one-line summary per event is kept.
 - **USB auto-recovery (on by default when installed):** when the box has been disconnected for 20 seconds, the USB adapter is still present and the printer is **not printing**, it resets the USB device (the same as unplugging and plugging the cable). It tries at most 3 times per event, 60 seconds apart, and at most 6 times per hour, and logs each attempt. It never changes Klipper, the firmware or the box.
 - **Macros:** `CFS_DIAG_STATUS`, `CFS_DIAG_SUMMARY`, `CFS_DIAG_SNAPSHOT`, `CFS_DIAG_CLEAN`, `CFS_DIAG_AUTORECOVER_ON`, `CFS_DIAG_AUTORECOVER_OFF`, `CFS_DIAG_LOG_ON`, `CFS_DIAG_LOG_OFF`, `CFS_DIAG_ENABLE` and `CFS_DIAG_DISABLE`.

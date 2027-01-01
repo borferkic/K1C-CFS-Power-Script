@@ -22,15 +22,21 @@ function power_script_theme_message(){
   bottom_line
 }
 
-# Adds the PowerUI preset to the Fluidd config.json, keeping every other preset. The preset was
-# called "Power Script" in version 1.1.6: it is replaced.
+# Adds the PowerUI preset to the Fluidd config.json, at the top of the list, keeping every other
+# preset. The preset was called "Power Script" in version 1.1.6: it is replaced.
 # Running it again does not duplicate anything.
 function add_power_script_theme_preset(){
   local cfg="$FLUIDD_FOLDER/config.json"
   [ -f "$cfg" ] || return 1
   jq --argjson presets "$POWER_THEME_PRESETS" \
-    '.themePresets = ((.themePresets // []) | map(select(.name != "Power Script" and .name != "PowerUI")) + $presets)' \
+    '.themePresets = ($presets + ((.themePresets // []) | map(select(.name != "Power Script" and .name != "PowerUI"))))' \
     "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg" && chmod 644 "$cfg"
+}
+
+# True when nobody has chosen a theme in Fluidd yet (Moonraker answers that there is none).
+function fluidd_theme_not_chosen(){
+  "$CURL" -s -m 5 "localhost:7125/server/database/item?namespace=fluidd&key=uiSettings.theme" 2>/dev/null \
+    | jq -e '.error.code == 404' > /dev/null 2>&1
 }
 
 # Makes the PowerUI theme the one Fluidd uses, through the Moonraker database

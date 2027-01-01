@@ -21,8 +21,8 @@ function install_nozzle_cleaning_fan_control(){
     case "${yn}" in
       Y|y)
         echo -e "${white}"
-        if [ -d "NOZZLE_CLEANING_FOLDER" ]; then
-          rm -rf "NOZZLE_CLEANING_FOLDER"
+        if [ -d "$NOZZLE_CLEANING_FOLDER" ]; then
+          rm -rf "$NOZZLE_CLEANING_FOLDER"
         fi
         mkdir -p "$NOZZLE_CLEANING_FOLDER"
         echo -e "Info: Linking files..."

@@ -33,7 +33,9 @@ function install_screws_tilt_adjust(){
         fi
         if [ -f "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.py ]; then
           mv "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.py "$HS_BACKUP_FOLDER"/screws-tilt-adjust
-          mv "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.pyc "$HS_BACKUP_FOLDER"/screws-tilt-adjust
+          if [ -f "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.pyc ]; then
+            mv "$KLIPPER_EXTRAS_FOLDER"/screws_tilt_adjust.pyc "$HS_BACKUP_FOLDER"/screws-tilt-adjust
+          fi
         fi
         echo
         local printer_choice
@@ -85,7 +87,9 @@ function remove_screws_tilt_adjust(){
         echo -e "Info: Restoring files..."
         if [ -f "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.py ]; then
           mv "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.py "$KLIPPER_EXTRAS_FOLDER"
-          mv "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.pyc "$KLIPPER_EXTRAS_FOLDER"
+          if [ -f "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.pyc ]; then
+            mv "$HS_BACKUP_FOLDER"/screws-tilt-adjust/screws_tilt_adjust.pyc "$KLIPPER_EXTRAS_FOLDER"
+          fi
           rm -rf "$HS_BACKUP_FOLDER"/screws-tilt-adjust
         fi
         if [ ! -n "$(ls -A "$HS_BACKUP_FOLDER")" ]; then

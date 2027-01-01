@@ -22,10 +22,10 @@ function install_mobileraker_companion(){
       Y|y)
         echo -e "${white}"
         echo -e "Info: Downloading Mobileraker Companion..."
-        git config --global http.sslVerify false
-        git clone "$MOBILERAKER_COMPANION_URL" "$MOBILERAKER_COMPANION_FOLDER"
+        # The certificate check is skipped for this installation only, never in the Git configuration.
+        GIT_SSL_NO_VERIFY=true git clone "$MOBILERAKER_COMPANION_URL" "$MOBILERAKER_COMPANION_FOLDER"
         echo -e "Info: Running Mobileraker Companion installer..."
-        sh "$MOBILERAKER_COMPANION_FOLDER"/scripts/install.sh
+        GIT_SSL_NO_VERIFY=true sh "$MOBILERAKER_COMPANION_FOLDER"/scripts/install.sh
         echo
         if grep -q "#\[update_manager mobileraker\]" "$MOONRAKER_CFG" ; then
           echo -e "Info: Enabling Mobileraker Companion configurations for Update Manager..."

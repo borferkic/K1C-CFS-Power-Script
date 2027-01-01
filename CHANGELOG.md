@@ -2,6 +2,25 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.8
+
+### Changed
+- **PowerUI is the default Fluidd theme.** It is the first of the list, and it is selected if you never chose a theme. The theme you chose is not changed.
+- **CFS Diagnostics:** it checks every 60 seconds instead of every 5 once the CFS has been unplugged for 5 minutes.
+
+### Fixed
+- **Obico, OctoEverywhere and Mobileraker:** installing one of them turned off the certificate check of Git for every later download. It is now skipped for that installation only. The guide had the same problem.
+- **CFS Diagnostics:** with the CFS unplugged, every Klipper restart was recorded as a new disconnection.
+- **Screws Tilt Adjust Support:** the installation stopped when `screws_tilt_adjust.pyc` was missing.
+- **Nozzle Cleaning Fan Control:** the previous folder was not removed when installing again.
+- Wrong texts in the menus.
+
+Checked in simulation, not on the printer yet.
+
+**To get it:** update the script, run it once and restart the printer.
+
+**If you installed Obico, OctoEverywhere or Mobileraker with an older version**, or used the old command of the guide, turn the check on again with `git config --global --unset http.sslVerify`.
+
 ## v1.4.7
 
 ### Added

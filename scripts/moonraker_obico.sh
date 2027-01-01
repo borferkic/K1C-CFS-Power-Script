@@ -25,8 +25,8 @@ function install_moonraker_obico(){
 		  echo -e "Info: Moonraker Obico is already installed. Download skipped."
 		else
           echo -e "Info: Downloading Moonraker Obico..."
-          git config --global http.sslVerify false
-          git clone "$MOONRAKER_OBICO_URL" "$MOONRAKER_OBICO_FOLDER"
+          # The certificate check is skipped for this installation only, never in the Git configuration.
+          GIT_SSL_NO_VERIFY=true git clone "$MOONRAKER_OBICO_URL" "$MOONRAKER_OBICO_FOLDER"
 		fi
 		echo -e "Info: Running Moonraker Obico installer..."
 		pip3 uninstall virtualenv -y > /dev/null 2>&1

@@ -56,13 +56,13 @@ function tools_menu_k1() {
         fi;;
       3)
         if grep -q "^\[webcam Camera\]$" "$MOONRAKER_CFG"; then
-          error_msg "Camera settings are alredy enabled in Moonraker!"
+          error_msg "Camera settings are already enabled in Moonraker!"
         else
           run "enable_camera_settings" "tools_menu_ui_k1"
         fi;;
       4)
         if grep -q "^#\[webcam Camera\]" "$MOONRAKER_CFG"; then
-          error_msg "Camera settings are alredy disabled in Moonraker!"
+          error_msg "Camera settings are already disabled in Moonraker!"
         else
           run "disable_camera_settings" "tools_menu_ui_k1"
         fi;;
