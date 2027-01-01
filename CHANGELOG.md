@@ -2,6 +2,17 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.8.4
+
+### Changed
+- **The manual cut no longer hits the cutter harder than the CFS.** The `PS_NOCFS_UNLOAD_FILAMENT` macro moved to the cutter and cut 50% faster than the CFS, and went 1.1 mm further. Now it uses the cutting speed and position of the CFS, read from `box.cfg`, so they stay the same if you change them there.
+
+### Good to know
+- If you edited `gcode_macro.cfg`, your file is not changed: the new version is left next to it as `gcode_macro.cfg.new`.
+- The **Unload** button of PowerScreen uses its own macro and does not change with this version.
+
+**Tested on a PC,** not yet with a real cut on a printer. The first time, check that the filament comes out cut.
+
 ## v1.8.3
 
 ### Changed
