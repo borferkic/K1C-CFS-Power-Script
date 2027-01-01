@@ -2,6 +2,18 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.6.0
+
+### Added
+- **Install everything:** option 1 of the main menu installs the whole package with one answer: Moonraker, Nginx, Fluidd with the CFS card and the theme, the Power Macros, the Bed Coordinates Fix, M600 Support, CFS Diagnostics, CFS Custom Filaments and the latest nightly of PowerScreen. You can also keep the Creality screen.
+- It shows the steps and, if one of them fails, says what to do. Run it again and it continues where it stopped. The details are saved in `/usr/data/power-script-install.log`.
+- What is already installed is skipped, and the macros that you have edited are not changed.
+
+### Changed
+- **Main menu:** the other options move down one number. `[Install]` is now 2.
+
+**First version of the new installer.** It has been simulated from a factory K1C, but not yet tested on a printer from scratch. The menus to install one module at a time are still there.
+
 ## v1.5.2
 
 ### Fixed

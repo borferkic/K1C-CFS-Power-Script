@@ -81,6 +81,11 @@ function info_line() {
 }
 
 function install_msg() {
+  # "Install everything" already asked.
+  if [ "$EXPRESS" = "1" ]; then
+    eval "$2=y"
+    return
+  fi
   read -p "${white} Are you sure you want to install ${green}${1} ${white}? (${yellow}y${white}/${yellow}n${white}): ${yellow}" $2
 }
 
@@ -183,6 +188,10 @@ function stop_klipper() {
 }
 
 function restart_klipper() {
+  if [ "$EXPRESS" = "1" ]; then
+    echo -e "Info: Klipper will be restarted at the end..."
+    return
+  fi
   set +e
   /etc/init.d/S55klipper_service restart
   set -e

@@ -73,5 +73,10 @@ set_paths
 set_permissions
 install_boot_animation
 run_migrations
+# "helper.sh install" goes straight to the full installation.
+if [ "$1" = "install" ]; then
+  express_install
+  exit 0
+fi
 update_menu
 main_menu
