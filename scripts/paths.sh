@@ -61,9 +61,8 @@ function set_paths() {
   FLUIDD_FOLDER="${USR_DATA}/fluidd"
   FLUIDD_URL="https://github.com/fluidd-core/fluidd/releases/latest/download/fluidd.zip"
 
-  # Mainsail #
+  # Mainsail (only to remove it) #
   MAINSAIL_FOLDER="${USR_DATA}/mainsail"
-  MAINSAIL_URL="https://github.com/mainsail-crew/mainsail/releases/latest/download/mainsail.zip"
   
   # Entware #
   ENTWARE_FILE="/opt/bin/opkg"
@@ -77,9 +76,8 @@ function set_paths() {
   KAMP_FOLDER="${HS_CONFIG_FOLDER}/KAMP"
   VIRTUAL_PINS_FILE="${KLIPPER_EXTRAS_FOLDER}/virtual_pins.py"
   
-  # Buzzer Support #
+  # Buzzer Support (only to remove it) #
   BUZZER_FILE="${HS_CONFIG_FOLDER}/buzzer-support.cfg"
-  BUZZER_URL="${HS_FILES}/buzzer-support/buzzer-support.cfg"
   
   # CFS Diagnostics #
   CFS_DIAG_FILE="${HS_CONFIG_FOLDER}/cfs-diag.cfg"
@@ -87,11 +85,8 @@ function set_paths() {
   CFS_DIAG_SCRIPT="${HS_FILES}/cfs-diag/cfs_diag.sh"
   CFS_DIAG_LOG="${PRINTER_DATA_FOLDER}/logs/cfs_diag.log"
 
-  # Nozzle Cleaning Fan Control #
+  # Nozzle Cleaning Fan Control (only to remove it) #
   NOZZLE_CLEANING_FOLDER="${KLIPPER_EXTRAS_FOLDER}/prtouch_v2_fan"
-  NOZZLE_CLEANING_URL1="${HS_FILES}/nozzle-cleaning-fan-control/__init__.py"
-  NOZZLE_CLEANING_URL2="${HS_FILES}/nozzle-cleaning-fan-control/prtouch_v2_fan.pyc"
-  NOZZLE_CLEANING_URL3="${HS_FILES}/nozzle-cleaning-fan-control/nozzle-cleaning-fan-control.cfg"
   
   # Save Z-Offset Macros #
   SAVE_ZOFFSET_FILE="${HS_CONFIG_FOLDER}/save-zoffset.cfg"
@@ -116,10 +111,8 @@ function set_paths() {
   PS_SWITCHES_FILE="${KLIPPER_EXTRAS_FOLDER}/ps_switches.py"
   PS_SWITCHES_URL="${HS_FILES}/macros/ps_switches.py"
   
-  # Git Backup #
-  GIT_BACKUP_INSTALLER="${HS_FILES}/git-backup/git-backup.sh"
+  # Git Backup (only to remove it) #
   GIT_BACKUP_FILE="${HS_CONFIG_FOLDER}/git-backup.cfg"
-  GIT_BACKUP_URL="${HS_FILES}/git-backup/git-backup.cfg"
   
   # Moonraker Timelapse #
   TIMELAPSE_FILE="${USR_DATA}/moonraker/moonraker/moonraker/components/timelapse.py"
@@ -165,10 +158,6 @@ function set_paths() {
   POWERSCREEN_INSTALLER_TMP="/tmp/powerscreen-installer.sh"
 
   
-  # Creality Dynamic Logos for Fluidd #
-  FLUIDD_LOGO_FILE="${USR_DATA}/fluidd/logo_creality_v2.svg"
-  FLUIDD_LOGO_URL2="${HS_FILES}/fluidd-logos/logo_creality_v2.svg"
-
   # PowerUI Theme for Fluidd #
   FLUIDD_THEME_LOGO_FILE="${USR_DATA}/fluidd/logo_power_script.svg"
   FLUIDD_THEME_LOGO_URL="${HS_FILES}/fluidd-theme/logo_power_script.svg"

@@ -173,29 +173,6 @@ function migrate_bed_fix_mesh(){
   restart_klipper
 }
 
-# A Fluidd update (or reinstall) replaces config.json and the Creality theme
-# disappears. Versions before 1.0.8 also installed "Creality V1" and "Creality V2"
-# themes. Leave a single "Creality" theme in the Creality green.
-function migrate_fluidd_logos(){
-  [ -f "$FLUIDD_LOGO_FILE" ] || return 0
-  [ -f "$FLUIDD_FOLDER/config.json" ] || return 0
-  local state current
-  state=$(jq -r --arg c "$FLUIDD_LOGO_COLOR" '([.themePresets[]? | select(.name == "Creality V1" or .name == "Creality V2")] | length) as $old | ([.themePresets[]? | select(.name == "Creality" and .color == $c)] | length) as $ok | "\($old) \($ok)"' "$FLUIDD_FOLDER/config.json" 2>/dev/null) || state=""
-  if [ "$state" != "0 1" ]; then
-    echo -e "${white}Info: Updating the Creality theme in the Fluidd config.json file..."
-    add_creality_theme_presets || true
-    rm -f "$FLUIDD_FOLDER"/logo_creality_v1.svg
-  fi
-  # Selected theme: only when the Creality logo is the one in use and its color is old.
-  current=$("$CURL" -s "localhost:7125/server/database/item?namespace=fluidd&key=uiSettings.theme" 2>/dev/null | jq -c '.result.value // empty' 2>/dev/null) || return 0
-  [ -n "$current" ] || return 0
-  if [ "$(echo "$current" | jq -r '.logo.src // ""')" = "logo_creality_v2.svg" ] && \
-     [ "$(echo "$current" | jq -r '.color // ""')" != "$FLUIDD_LOGO_COLOR" ]; then
-    echo -e "Info: Updating the color of the selected Creality theme..."
-    select_creality_theme || true
-  fi
-}
-
 # The PowerUI theme is the first of the Fluidd list. Add it again when it is not: Fluidd was installed
 # before the theme existed, or an update replaced config.json. It is also the default theme: it is
 # selected when nobody has chosen one, and the theme that the user chose is never changed.
@@ -289,7 +266,6 @@ function run_migrations(){
   migrate_stepper_y_gcode_max
   migrate_bed_fix_wipe
   migrate_bed_fix_mesh
-  migrate_fluidd_logos
   migrate_fluidd_power_theme
   migrate_fluidd_cfs_panel
   migrate_cfs_custom_filaments

@@ -29,7 +29,6 @@ function info_menu_ui_k1() {
   subtitle '•ESSENTIALS:'
   info_line "$(check_folder_k1 "$MOONRAKER_FOLDER")" 'Moonraker & Nginx'
   info_line "$(check_folder_k1 "$FLUIDD_FOLDER")" 'Fluidd'
-  info_line "$(check_folder_k1 "$MAINSAIL_FOLDER")" 'Mainsail'
   hr
   subtitle '•UTILITIES:'
   info_line "$(check_file_k1 "$ENTWARE_FILE")" 'Entware'
@@ -40,12 +39,9 @@ function info_menu_ui_k1() {
   info_line "$(check_file_k1 "$BED_FIX_BACKUP_FOLDER/stepper_y.orig")" 'Bed Coordinates Fix'
   hr
   subtitle '•IMPROVEMENTS:'
-  info_line "$(check_file_k1 "$BUZZER_FILE")" 'Buzzer Support'
-  info_line "$(check_folder_k1 "$NOZZLE_CLEANING_FOLDER")" 'Nozzle Cleaning Fan Control'
   info_line "$(check_file_k1 "$SAVE_ZOFFSET_FILE")" 'Save Z-Offset Macros'
   info_line "$(check_file_k1 "$SCREWS_ADJUST_FILE")" 'Screws Tilt Adjust Support'
   info_line "$(check_file_k1 "$M600_SUPPORT_FILE")" 'M600 Support'
-  info_line "$(check_file_k1 "$GIT_BACKUP_FILE")" 'Git Backup'
   hr
   subtitle '•CAMERA:'
   info_line "$(check_file_k1 "$TIMELAPSE_FILE")" 'Moonraker Timelapse'
@@ -65,7 +61,6 @@ function info_menu_ui_k1() {
   subtitle '•CUSTOMIZATION:'
   info_line "$(check_file_k1 "$CREALITY_WEB_FILE")" 'Creality Web Interface'
   info_line "$(check_folder_k1 "$POWERSCREEN_FOLDER")" 'PowerScreen'
-  info_line "$(check_file_k1 "$FLUIDD_LOGO_FILE")" 'Creality Dynamic Logos for Fluidd'
   info_line "$(check_file_k1 "$FLUIDD_THEME_LOGO_FILE")" 'PowerUI Theme for Fluidd'
   info_line "$(check_file_k1 "$FLUIDD_CFS_PANEL_FILE")" 'CFS Panel for Fluidd'
   hr

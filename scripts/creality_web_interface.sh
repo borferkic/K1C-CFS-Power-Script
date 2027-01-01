@@ -8,7 +8,7 @@ function remove_creality_web_interface_message(){
   inner_line
   hr
   echo -e " │ ${cyan}This allows to remove Creality Web Interface and replace       ${white}│"
-  echo -e " │ ${cyan}it with Fluidd or Mainsail on port 80.                         ${white}│"
+  echo -e " │ ${cyan}it with Fluidd on port 80.                                     ${white}│"
   hr
   bottom_line
 }

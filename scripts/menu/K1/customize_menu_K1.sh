@@ -13,11 +13,10 @@ function customize_menu_ui_k1() {
   menu_option '3' 'Remove' 'Creality Web Interface'
   menu_option '4' 'Restore' 'Creality Web Interface'
   hr
-  menu_option '5' 'Install' 'Creality Dynamic Logos for Fluidd'
-  menu_option '6' 'Install' 'PowerUI Theme for Fluidd'
+  menu_option '5' 'Install' 'PowerUI Theme for Fluidd'
   hr
-  menu_option '7' 'Install' 'CFS Panel for Fluidd'
-  menu_option '8' 'Remove' 'CFS Panel for Fluidd'
+  menu_option '6' 'Install' 'CFS Panel for Fluidd'
+  menu_option '7' 'Remove' 'CFS Panel for Fluidd'
   hr
   inner_line
   hr
@@ -55,7 +54,7 @@ function customize_menu_k1() {
         fi;;
       3)
         if [ ! -d "$FLUIDD_FOLDER" ] && [ ! -d "$MAINSAIL_FOLDER" ]; then
-          error_msg "Fluidd or Mainsail is needed, please install one of them first!"
+          error_msg "Fluidd is needed, please install it first!"
         elif [ ! -f "$CREALITY_WEB_FILE" ]; then
           error_msg "Creality Web Interface is already removed!"
           echo -e " ${darkred}Please restore Creality Web Interface first if you want to change the default Web Interface.${white}"
@@ -74,20 +73,12 @@ function customize_menu_k1() {
       5)
         if [ ! -d "$FLUIDD_FOLDER" ]; then
           error_msg "Fluidd is needed, please install it first!"
-        elif [ -f "$FLUIDD_LOGO_FILE" ]; then
-          run "reapply_creality_dynamic_logos" "customize_menu_ui_k1"
-        else
-          run "install_creality_dynamic_logos" "customize_menu_ui_k1"
-        fi;;
-      6)
-        if [ ! -d "$FLUIDD_FOLDER" ]; then
-          error_msg "Fluidd is needed, please install it first!"
         elif [ -f "$FLUIDD_THEME_LOGO_FILE" ]; then
           run "reapply_power_script_theme" "customize_menu_ui_k1"
         else
           run "install_power_script_theme" "customize_menu_ui_k1"
         fi;;
-      7)
+      6)
         if [ ! -d "$FLUIDD_FOLDER" ]; then
           error_msg "Fluidd is needed, please install it first!"
         elif [ -f "$FLUIDD_CFS_PANEL_FILE" ]; then
@@ -95,7 +86,7 @@ function customize_menu_k1() {
         else
           run "install_fluidd_cfs_panel" "customize_menu_ui_k1"
         fi;;
-      8)
+      7)
         if [ ! -f "$FLUIDD_CFS_PANEL_FILE" ]; then
           error_msg "CFS Panel for Fluidd is not installed!"
         else

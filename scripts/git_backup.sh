@@ -2,6 +2,7 @@
 
 set -e
 
+# No longer offered: this only removes it from the printers that have it.
 function git_backup_message(){
   top_line
   title 'Git Backup' "${yellow}"
@@ -12,39 +13,6 @@ function git_backup_message(){
   echo -e " │ ${cyan}that directory.                                                ${white}│"
   hr
   bottom_line
-}
-
-function install_git_backup(){
-  git_backup_message
-  local yn
-  while true; do
-    install_msg "Git Backup" yn
-    case "${yn}" in
-      Y|y)
-        echo -e "${white}"
-        if [ -f "$HS_CONFIG_FOLDER"/git-backup.cfg ]; then
-          rm -f "$HS_CONFIG_FOLDER"/git-backup.cfg
-        fi
-        if [ -d "$KLIPPER_CONFIG_FOLDER"/.git ]; then
-          rm -rf "$KLIPPER_CONFIG_FOLDER"/.git
-        fi
-        if [ -d "$HS_BACKUP_FOLDER"/git-backup ]; then
-          rm -rf "$HS_BACKUP_FOLDER"/git-backup
-        fi
-        if [ ! -d "$HS_CONFIG_FOLDER" ]; then
-          mkdir -p "$HS_CONFIG_FOLDER"
-        fi
-        echo -e "Info: Running Git Backup installer..."
-        chmod 755 "$GIT_BACKUP_INSTALLER"
-        sh "$GIT_BACKUP_INSTALLER" -i
-        return;;
-      N|n)
-        error_msg "Installation canceled!"
-        return;;
-      *)
-        error_msg "Please select a correct choice!";;
-    esac
-  done
 }
 
 function remove_git_backup(){

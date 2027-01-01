@@ -19,13 +19,13 @@ CFS Power Script is a helper script for the **Creality K1C** running the
 Guilouz, adapted to the K1C and to the CFS firmware.
 
 > [!IMPORTANT]
-> **Install Fluidd to use the CFS widget and everything around it.** The **CFS card** (the four spools, editing a spool, adding your own filaments) and its **CFS DIAGNOSTICS** window (service, log, USB auto-recovery, download and delete the log) live in the Fluidd dashboard. They are not available in Mainsail or without a web interface.
+> **Install Fluidd to use the CFS widget and everything around it.** The **CFS card** (the four spools, editing a spool, adding your own filaments) and its **CFS DIAGNOSTICS** window (service, log, USB auto-recovery, download and delete the log) live in the Fluidd dashboard. They are not available without it.
 > Install Fluidd first (`[Install] Menu → 2) Install Fluidd`, which needs Moonraker and Nginx from option 1); the card is added with it.
 > Without Fluidd the CFS modules still work from the console and the macros (`CFS_DIAG_*`, `CFS_ADD_MATERIAL`...) and PowerScreen shows the spools on the printer screen, but you will not have the widget.
 
 ## Features
 
-- **PowerScreen touch interface.** Replaces the Creality touch screen with [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), a K1C interface aware of the CFS. Install the `stable` or `nightly` build from the menu; everything is backed up and can be restored, and updates come from Fluidd or Mainsail.
+- **PowerScreen touch interface.** Replaces the Creality touch screen with [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), a K1C interface aware of the CFS. Install the `stable` or `nightly` build from the menu; everything is backed up and can be restored, and updates come from Fluidd.
 - **Bed Coordinates Fix.** The CFS firmware misaligns the bed coordinates and limits of the K1C: the nozzle misses the cleaning brush, the slicer cannot use Y beyond 215 mm on a 220 mm bed and the bed mesh leaves the edges unmeasured. This module corrects all three, with a backup of the original values.
 - **Power Macros.** Installs the Power Script `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` (your originals are backed up) with the extra `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
 - **Manual filament change with `M600`** (written `m600` in the slicer, see [M600 Support](#m600-support)). The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
@@ -37,8 +37,8 @@ Guilouz, adapted to the K1C and to the CFS firmware.
 - **CFS card for Fluidd.** A card in the Fluidd dashboard with the four slots of the CFS (a spool in the real color, the material, the remaining filament and the loaded slot) and the humidity and temperature of the box. Click a spool to change its material and color. It can be undocked and dragged anywhere. It talks to Moonraker only: it does not need the Creality web server.
 - **CFS custom filaments.** Most spools have no RFID tag, so the CFS does not know what they are. Add filaments of your own (brand, name, material, temperatures and color) to the material database from the *New filament* button of the card, and PowerScreen and Fluidd show what each spool really is.
 - **Camera Support.** Brightness, saturation and contrast macros, plus optional USB camera support, in a single entry.
-- **Web interfaces and remote access.** Moonraker and Nginx, Fluidd (with the PowerUI theme by default), Mainsail, and OctoEverywhere, Moonraker Obico or Mobileraker Companion for remote monitoring and notifications.
-- **Print and printer utilities.** Moonraker Timelapse, Save Z-Offset Macros, Screws Tilt Adjust, Buzzer Support, Nozzle Cleaning Fan Control, Git Backup, Entware, and Klipper and Moonraker backup and restore.
+- **Web interfaces and remote access.** Moonraker and Nginx, Fluidd (with the PowerUI theme by default), and OctoEverywhere, Moonraker Obico or Mobileraker Companion for remote monitoring and notifications.
+- **Print and printer utilities.** Moonraker Timelapse, Save Z-Offset Macros, Screws Tilt Adjust, Entware, and Klipper and Moonraker backup and restore.
 - **Safe by design.** Every module can be removed, dependencies are checked before installing, and configuration files are backed up before they are replaced.
 
 ## Requirements
@@ -176,7 +176,7 @@ updates) are **disabled**. It then asks which build to install (`stable` or
 ### Power Macros
 
 ```text
-[Install] Menu → 6) Install Power Macros
+[Install] Menu → 5) Install Power Macros
 ```
 
 Installs the Power Script macros and parameters:
@@ -212,15 +212,15 @@ The adaptive mesh needs the objects in the file (**Exclude objects** in OrcaSlic
   <img src="docs/screenshots/powerscreen-camera-icon.png" alt="The camera icon in the title bar of PowerScreen, with the camera off" width="160" />
 </p>
 
-`CAMERA_OFF` stops the camera service (`cam_app` and `mjpg_streamer`) and `CAMERA_ON` starts it again, from the Fluidd *Macros* panel, the console, or the **camera icon at the top right of the PowerScreen title bar** (next to the Wi-Fi icon and the clock): tap it to switch. The picture above shows the icon with the camera **off** (crossed out); with the camera on it is green and without the cross. PowerScreen asks for confirmation if you turn the camera off while printing. While the camera is off it stops using the USB hub it shares with the CFS adapter, which is useful to check whether the video traffic has to do with the CFS disconnections, and there are no timelapse photos. The camera comes back on its own after a restart of the printer. To get these macros on a printer that already has the Power Macros, install them again (`[Install] Menu → 6`).
+`CAMERA_OFF` stops the camera service (`cam_app` and `mjpg_streamer`) and `CAMERA_ON` starts it again, from the Fluidd *Macros* panel, the console, or the **camera icon at the top right of the PowerScreen title bar** (next to the Wi-Fi icon and the clock): tap it to switch. The picture above shows the icon with the camera **off** (crossed out); with the camera on it is green and without the cross. PowerScreen asks for confirmation if you turn the camera off while printing. While the camera is off it stops using the USB hub it shares with the CFS adapter, which is useful to check whether the video traffic has to do with the CFS disconnections, and there are no timelapse photos. The camera comes back on its own after a restart of the printer. To get these macros on a printer that already has the Power Macros, install them again (`[Install] Menu → 5`).
 Before replacing anything, the first copy of each file is saved in
 `/usr/data/helper-script-backup/power-config/` and is never overwritten.
-`[Remove] Menu → 6) Remove Power Macros` restores those originals.
+`[Remove] Menu → 5) Remove Power Macros` restores those originals.
 
 ### Bed Coordinates Fix
 
 ```text
-[Install] Menu → 7) Install Bed Coordinates Fix
+[Install] Menu → 6) Install Bed Coordinates Fix
 ```
 
 **The problem.** The CFS firmware for the K1C misaligns the bed coordinates and their limits. As a result:
@@ -244,12 +244,12 @@ Before replacing anything, the first copy of each file is saved in
 **Result.** With the fix installed, Y can be used up to 220 mm in the slicer, the nozzle passes over the cleaning brush and the bed mesh covers the bed up to X 220 and Y 215 instead of leaving the edges out.
 
 **Backup and removal.** The original values are saved in `/usr/data/helper-script-backup/bed-fix/`.
-`[Remove] Menu → 7) Remove Bed Coordinates Fix` puts them back without touching the includes added by other modules.
+`[Remove] Menu → 6) Remove Bed Coordinates Fix` puts them back without touching the includes added by other modules.
 
 ### M600 Support
 
 ```text
-[Install] Menu → 12) Install M600 Support
+[Install] Menu → 9) Install M600 Support
 ```
 
 The CFS firmware does not define `M600`. This module adds it so the slicer can
@@ -260,7 +260,7 @@ insert manual filament changes:
 
 1. Add `m600` in the slicer at the layer where the color must change (or let the filament sensor trigger it when the filament runs out).
 2. The printer pauses and parks the toolhead. Without PowerScreen, it also unloads the filament.
-3. With PowerScreen installed, the **MANUAL FILAMENT CHANGE** menu opens and the filament stays in place until you press `UNLOAD`, which cuts it first. The menu has five buttons (`UNLOAD`, `LOAD`, `RESUME`, `STOP`, `CLOSE`). `LOAD` and `UNLOAD` are disabled while a print is running. Without PowerScreen, a Mainsail/Fluidd prompt is shown instead.
+3. With PowerScreen installed, the **MANUAL FILAMENT CHANGE** menu opens and the filament stays in place until you press `UNLOAD`, which cuts it first. The menu has five buttons (`UNLOAD`, `LOAD`, `RESUME`, `STOP`, `CLOSE`). `LOAD` and `UNLOAD` are disabled while a print is running. Without PowerScreen, a Fluidd prompt is shown instead.
 4. Change the filament with the buttons and press `RESUME` in that same menu to continue the print. With PowerScreen, it purges 5 mm first; the other resume buttons do not.
 
 If the print is already paused, `M600` only opens the menu.
@@ -269,30 +269,17 @@ The module does not override the CFS `RESUME`: it adds `FILAMENT_CHANGE_RESUME` 
 `FILAMENT_CHANGE_CANCEL`, which restore the fan, the idle timeout and the module state and
 then call the firmware commands. The automatic CFS color changes do not use `M600`.
 
-### Creality Dynamic Logos for Fluidd
-
-```text
-[Customize & PowerScreen] Menu → 5) Install Creality Dynamic Logos for Fluidd
-```
-
-Adds a single **Creality** theme to Fluidd, with the Creality logo in the Creality green (`#8EB631`, measured
-on the official Creality boot image), and selects it. It adds the theme to the Fluidd `config.json`
-without replacing it, so the themes of your Fluidd version are kept. If a Fluidd update removes it, the
-script adds it back the next time it starts. The old *Creality V1* and *Creality V2* themes are replaced by
-this one. Fluidd needs Moonraker running to remember the selected theme; if it is not running, pick Creality in the
-Fluidd theme settings. Close the Fluidd tabs and clear the browser cache if the theme does not change.
-
 ### PowerUI Theme for Fluidd
 
 ```text
-[Customize & PowerScreen] Menu → 6) Install PowerUI Theme for Fluidd
+[Customize & PowerScreen] Menu → 5) Install PowerUI Theme for Fluidd
 ```
 
 Adds the **PowerUI** theme to Fluidd and selects it: the Power Script logo in the top bar and as the faint
 background logo of the page (Fluidd's own *background logo* setting), and the Power Script green (`#4ADE80`) as the accent
 color. **It is applied automatically every time you install Fluidd from this script**, so it is the default theme; choose
 another one in the Fluidd theme settings if you prefer. If Fluidd is already installed, the script adds the theme at the top of its list the next time it starts, and selects it only if you never chose a theme; run this option to select it.
-It is added to the Fluidd `config.json` without replacing it, so the themes of your Fluidd version and the Creality one
+It is added to the Fluidd `config.json` without replacing it, so the themes of your Fluidd version
 are kept. If a Fluidd update removes it, the script adds it back the next time it starts.
 
 Fluidd needs Moonraker running to remember the selected theme; if it is not running, pick PowerUI in the
@@ -301,10 +288,10 @@ Fluidd theme settings. Close the Fluidd tabs and clear the browser cache if the 
 ### CFS Panel for Fluidd
 
 > [!IMPORTANT]
-> This module needs **Fluidd** (`[Install] Menu → 2`). It adds nothing to Mainsail.
+> This module needs **Fluidd** (`[Install] Menu → 2`).
 
 ```text
-[Customize & PowerScreen] Menu → 7) Install CFS Panel for Fluidd
+[Customize & PowerScreen] Menu → 6) Install CFS Panel for Fluidd
 ```
 
 **It is added automatically with Fluidd**, and to a Fluidd that is already installed the next time the script starts. If you remove it, it stays removed until you run this option.
@@ -319,12 +306,12 @@ Adds a card to the Fluidd dashboard with the look of Fluidd's own cards (see the
 The card reads Moonraker only (the `box` object of Klipper and the gcode endpoint): it does not need the Creality web server and it does not change Klipper. It only appears when the printer has a CFS, and it says *CFS disconnected* when the box is not connected and *No data from the printer* when Moonraker or Klipper does not answer.
 
 It is added by copying `power-cfs-panel.js` to the Fluidd folder and adding one `<script>` tag to Fluidd's `index.html`. Fluidd keeps its own page in the browser cache (it is a PWA), so the module also updates the revision of `index.html` in Fluidd's `sw.js`: that is what makes the browsers load the new page. If a Fluidd update replaces those files, the script adds the card back the next time it starts. After installing, close every Fluidd tab and open it again (twice if the card is not there yet); `Ctrl+Shift+R` also works.
-`[Customize & PowerScreen] Menu → 8) Remove CFS Panel for Fluidd` takes it out again.
+`[Customize & PowerScreen] Menu → 7) Remove CFS Panel for Fluidd` takes it out again.
 
 ### Camera Support
 
 ```text
-[Install] Menu → 15) Install Camera Support
+[Install] Menu → 11) Install Camera Support
 ```
 
 Installs the macros to adjust the camera (brightness, saturation, contrast...)
@@ -337,7 +324,7 @@ and, when you answer yes, USB Camera Support to use a third-party USB camera
 > **Critical fault and beta status.** The random disconnection of the CFS box is a critical fault of the K1C with the CFS: the print can fail and the box may only come back after unplugging the USB cable. This module and its reconnection script were created because of it. They are in **beta**: the USB reset is proven by hand and in simulation, and it still has to be confirmed on real drops. Use the logs to report what happens.
 
 ```text
-[Install] Menu → 19) Install CFS Diagnostics
+[Install] Menu → 15) Install CFS Diagnostics
 ```
 
 Installs a small service (`/usr/data/helper-script/files/cfs-diag/cfs_diag.sh`) that watches the CFS box through Moonraker and writes `/usr/data/printer_data/logs/cfs_diag.log`.
@@ -351,12 +338,12 @@ Installs a small service (`/usr/data/helper-script/files/cfs-diag/cfs_diag.sh`) 
 - **From Fluidd:** with the CFS Panel for Fluidd installed, the card has a **CFS DIAGNOSTICS** button. Its window shows the state, turns the service, the log and the USB auto-recovery on and off, downloads the log (and the previous one) and deletes it. It only needs the macros above, so it appears once CFS Diagnostics is installed.
 
 Requirement: *Klipper Gcode Shell Command* must be installed.
-`[Remove] Menu → 19) Remove CFS Diagnostics` turns the auto-recovery off, stops the service and removes the macros; the log is kept.
+`[Remove] Menu → 15) Remove CFS Diagnostics` turns the auto-recovery off, stops the service and removes the macros; the log is kept.
 
 ### CFS Custom Filaments
 
 ```text
-[Install] Menu → 20) Install CFS Custom Filaments
+[Install] Menu → 16) Install CFS Custom Filaments
 ```
 
 Most spools have no RFID tag, so the CFS does not know what they are and they show as *Not set*. This module lets you add filaments of your own to the material database of the K1C and then choose them for a slot, so that PowerScreen and the CFS card of Fluidd show what the spool really is, for example *K3D PLA MATE*.
@@ -375,7 +362,7 @@ Most spools have no RFID tag, so the CFS does not know what they are and they sh
   ```
 
 Requirement: *Klipper Gcode Shell Command* must be installed (the install adds an `include` to `printer.cfg` and restarts Klipper).
-`[Remove] Menu → 20) Remove CFS Custom Filaments` removes the macros but **keeps your filaments** in the database. To take them all out: `sh /usr/data/helper-script/files/cfs-materials/cfs_materials.sh remove-all`.
+`[Remove] Menu → 16) Remove CFS Custom Filaments` removes the macros but **keeps your filaments** in the database. To take them all out: `sh /usr/data/helper-script/files/cfs-materials/cfs_materials.sh remove-all`.
 
 ### CFS Search Pause
 
@@ -387,8 +374,8 @@ Without the CFS, Klipper looks for the box without stopping: a round of about 31
 - **It does not change any file of the firmware.** It is a small Klipper module, `cfs_search.py`, linked in `klippy/extras`. If a firmware update deletes it, Klipper reports that `[cfs_search]` is not valid: start the script once and it is linked again.
 
 ```text
-[Install] Menu → 21) Install CFS Search Pause
-[Remove] Menu → 21) Remove CFS Search Pause
+[Install] Menu → 17) Install CFS Search Pause
+[Remove] Menu → 17) Remove CFS Search Pause
 ```
 
 ### Boot animation
@@ -403,7 +390,7 @@ again to apply it again.
 
 The script checks for a new version every time it starts and offers to update
 itself. Installed components with an update manager entry can also be updated
-from Fluidd or Mainsail (**Settings → Software Updates**).
+from Fluidd (**Settings → Software Updates**).
 
 ### Moonraker and Fluidd versions
 
@@ -414,7 +401,7 @@ from Fluidd or Mainsail (**Settings → Software Updates**).
 
 > [!WARNING]
 > **Do not update Moonraker by hand, and do not remove `pinned_commit` from `moonraker.conf`.** Moonraker may stop
-> starting, and without it Fluidd, Mainsail and PowerScreen lose the connection with the printer.
+> starting, and without it Fluidd and PowerScreen lose the connection with the printer.
 
 **Why Moonraker stays at one version.** The K1C comes with Python 3.8 and has no compiler. Since August 2026 the
 Python packages that Moonraker asks for are meant for newer versions of Python. The code of `v0.11.0-41` works on the K1C with the
@@ -430,9 +417,9 @@ are kept when it is updated.
 
 | Menu | Content |
 |---|---|
-| `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Mainsail, 4 Entware, 5 Klipper Gcode Shell Command, 6 Power Macros, 7 Bed Coordinates Fix, 8 Buzzer Support, 9 Nozzle Cleaning Fan Control, 10 Save Z-Offset Macros, 11 Screws Tilt Adjust Support, 12 M600 Support, 13 Git Backup, 14 Moonraker Timelapse, 15 Camera Support, 16 OctoEverywhere, 17 Moonraker Obico, 18 Mobileraker Companion, 19 CFS Diagnostics, 20 CFS Custom Filaments, 21 CFS Search Pause |
-| `[Remove]` | The same 21 entries |
-| `[Customize & PowerScreen]` | 1 Install / 2 Remove PowerScreen, 3 Remove / 4 Restore the Creality Web Interface, 5 Creality Dynamic Logos for Fluidd, 6 PowerUI Theme for Fluidd, 7 Install / 8 Remove CFS Panel for Fluidd |
+| `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Entware, 4 Klipper Gcode Shell Command, 5 Power Macros, 6 Bed Coordinates Fix, 7 Save Z-Offset Macros, 8 Screws Tilt Adjust Support, 9 M600 Support, 10 Moonraker Timelapse, 11 Camera Support, 12 OctoEverywhere, 13 Moonraker Obico, 14 Mobileraker Companion, 15 CFS Diagnostics, 16 CFS Custom Filaments, 17 CFS Search Pause |
+| `[Remove]` | The same 17 entries |
+| `[Customize & PowerScreen]` | 1 Install / 2 Remove PowerScreen, 3 Remove / 4 Restore the Creality Web Interface, 5 PowerUI Theme for Fluidd, 6 Install / 7 Remove CFS Panel for Fluidd |
 | `[Backup & Restore]` | Klipper configuration files and Moonraker database |
 | `[Tools]` | Klipper configuration updates, camera settings, service restarts, Entware updates, cache and log cleanup, firmware restore and factory reset |
 | `[Information]` | Installed components and their status |
@@ -444,7 +431,7 @@ are kept when it is updated.
 KAMP was a module of this script until `v1.3.10`. The Power Macros now have a single `START_PRINT` that heats,
 wipes the nozzle, checks the bed mesh and purges at the temperature of the filament, so **`ADAPT_PURGE_MOD` no longer exists**.
 
-- **On the printer:** open the script once after the update (`helper`). It removes KAMP and turns `START_PRINT` on again. Then reapply the Power Macros (`[Install] Menu → 6`) to get the new version.
+- **On the printer:** open the script once after the update (`helper`). It removes KAMP and turns `START_PRINT` on again. Then reapply the Power Macros (`[Install] Menu → 5`) to get the new version.
 - **In the slicer:** delete `ADAPT_PURGE_MOD` from the machine start G-code and pass both temperatures on one line, as in [Slicer setup](#slicer-setup-required).
 - **Files sliced before:** `ADAPT_PURGE_MOD` only gives an *Unknown command* warning, because `START_PRINT` already purged. Without `BED_TEMP` the bed starts at 0 °C, so slice again the files that need a heated bed.
 

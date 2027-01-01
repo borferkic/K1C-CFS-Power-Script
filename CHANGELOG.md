@@ -2,6 +2,15 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.6.2
+
+### Removed
+- **Mainsail, Buzzer Support, Nozzle Cleaning Fan Control, Git Backup and Creality Dynamic Logos for Fluidd** are no longer offered. Fluidd is the web interface of this script, with the CFS card and the PowerUI theme.
+- **If you already have one of them, it keeps working.** The `[Remove]` menu shows it under *No longer offered* until you remove it. The Creality theme stays in Fluidd, but the script no longer adds it again after a Fluidd update.
+
+### Changed
+- **New numbers in the menus:** `[Install]` and `[Remove]` go from 21 options to 17, and `[Customize & PowerScreen]` from 8 to 7. `[Information]` only lists the modules that are offered.
+
 ## v1.6.1
 
 ### Changed
