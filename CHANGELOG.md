@@ -2,6 +2,12 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.6.1
+
+### Changed
+- **New start screen:** `helper` opens a simple screen that depends on your printer. If something is missing it offers to install everything; if all is installed it says so and offers to repair it. Without PowerScreen it offers to add it.
+- **Advanced menu:** the menu with one module at a time is now behind the start screen, and its options have the numbers of always: `[Install]` is 1 again.
+
 ## v1.6.0
 
 ### Added

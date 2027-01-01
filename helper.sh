@@ -73,10 +73,6 @@ set_paths
 set_permissions
 install_boot_animation
 run_migrations
-# "helper.sh install" goes straight to the full installation.
-if [ "$1" = "install" ]; then
-  express_install
-  exit 0
-fi
-update_menu
-main_menu
+# "helper.sh install" is used right after the download: there is nothing to update.
+[ "$1" = "install" ] || update_menu
+start_menu

@@ -43,16 +43,16 @@ function main_menu_ui() {
   title "/!\\ ONLY USE THIS SCRIPT WITH LATEST FIRMWARE VERSION /!\\" "${darkred}"
   inner_line
   hr
-  main_menu_option '1' '[Install everything]' '(recommended)'
-  main_menu_option '2' '[Install]' 'Menu'
-  main_menu_option '3' '[Remove]' 'Menu'
-  main_menu_option '4' '[Customize & PowerScreen]' 'Menu'
-  main_menu_option '5' '[Backup & Restore]' 'Menu'
-  main_menu_option '6' '[Tools]' 'Menu'
-  main_menu_option '7' '[Information]' 'Menu'
+  main_menu_option '1' '[Install]' 'Menu'
+  main_menu_option '2' '[Remove]' 'Menu'
+  main_menu_option '3' '[Customize & PowerScreen]' 'Menu'
+  main_menu_option '4' '[Backup & Restore]' 'Menu'
+  main_menu_option '5' '[Tools]' 'Menu'
+  main_menu_option '6' '[Information]' 'Menu'
   hr
   inner_line
   hr
+  bottom_menu_option 'b' 'Back to the start screen' "${yellow}"
   bottom_menu_option 'q' 'Exit' "${darkred}"
   hr
   version_line "$(get_script_version)"
@@ -67,25 +67,25 @@ function main_menu() {
     read -p "${white} Type your choice and validate with Enter: ${yellow}" main_menu_opt
     case "${main_menu_opt}" in
       1) clear
-         express_install
-         exit 0;;
-      2) clear
          install_menu_k1
          break;;
-      3) clear
+      2) clear
          remove_menu_k1
          break;;
-      4) clear
+      3) clear
          customize_menu_k1
          break;;
-      5) clear
+      4) clear
          backup_restore_menu
          break;;
-      6) clear
+      5) clear
          tools_menu_k1
          break;;
-      7) clear
+      6) clear
          info_menu_k1
+         break;;
+      B|b)
+         start_menu
          break;;
       Q|q)
          clear; exit 0;;

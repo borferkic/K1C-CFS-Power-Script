@@ -113,7 +113,7 @@ function express_failed(){
   echo
   echo -e " ${yellow}What to do${white}"
   echo "   1. $3"
-  echo -e "   2. Type ${yellow}helper${white} and choose Install everything again."
+  echo -e "   2. Type ${yellow}helper${white} and choose 1."
   echo "      It continues where it stopped."
   echo
   echo -e " Need help? Send us this file: ${yellow}${EXPRESS_LOG}${white}"
@@ -168,34 +168,74 @@ function express_run(){
   echo
 }
 
-function express_install(){
-  local choice
-  express_title
-  echo " Welcome! Let's get your printer ready."
-  echo
-  echo -e "   ${green}✓${white} Control it from your phone or computer"
-  echo -e "   ${green}✓${white} Better start, purge and filament change"
-  echo -e "   ${green}✓${white} PowerScreen on the touch screen of the printer"
-  echo -e "   ${green}✓${white} Tools for the CFS"
-  echo
-  echo -e " ${yellow}Good to know${white}"
+# Everything but PowerScreen, which is optional.
+function express_has_package(){
+  express_has_moonraker && express_has_fluidd && express_has_shell && express_has_macros &&
+    express_has_bed_fix && express_has_m600 && express_has_cfs_diag &&
+    { [ ! -f "$CFS_MATERIAL_DB_FILE" ] || express_has_filaments; }
+}
+
+function express_option(){
+  echo -e "   ${yellow}${1}${white}  ${2}  ${green}${3}${white}"
+}
+
+function express_powerscreen_note(){
   echo " PowerScreen replaces the Creality screen. Creality Cloud, Creality Print"
   echo " over Wi-Fi and the Creality updates stop working. You can go back whenever"
   echo " you want."
+}
+
+# First screen of the script. What it offers depends on what is installed.
+function start_menu(){
+  local choice actions
+  express_title
+  if ! express_has_package; then
+    actions="all keep advanced"
+    echo " Welcome! Let's get your printer ready."
+    echo
+    echo -e "   ${green}✓${white} Control it from your phone or computer"
+    echo -e "   ${green}✓${white} Better start, purge and filament change"
+    echo -e "   ${green}✓${white} PowerScreen on the touch screen of the printer"
+    echo -e "   ${green}✓${white} Tools for the CFS"
+    echo
+    echo -e " ${yellow}Good to know${white}"
+    express_powerscreen_note
+    echo
+    express_option 1 "Install everything" "recommended"
+    express_option 2 "Install, but keep the Creality screen"
+    express_option 3 "Let me choose  (advanced menu)"
+  elif express_has_powerscreen; then
+    actions="all advanced"
+    echo -e " ${green}✓ Everything is installed${white}      version $(get_script_version | sed 's/v//')"
+    echo
+    express_option 1 "Repair the installation"
+    express_option 2 "Advanced menu  (one module at a time)"
+  else
+    actions="all keep advanced"
+    echo -e " ${green}✓ Installed, with the Creality screen${white}      version $(get_script_version | sed 's/v//')"
+    echo
+    express_powerscreen_note
+    echo
+    express_option 1 "Add PowerScreen"
+    express_option 2 "Repair the installation"
+    express_option 3 "Advanced menu  (one module at a time)"
+  fi
+  express_option q "Exit"
   echo
-  echo -e "   ${yellow}1${white}  Install everything  ${green}recommended${white}"
-  echo -e "   ${yellow}2${white}  Install, but keep the Creality screen"
-  echo -e "   ${yellow}3${white}  Let me choose  (advanced menu)"
-  echo -e "   ${yellow}q${white}  Exit"
+  echo " Macros you have edited are never overwritten here."
   echo
   while true; do
     read -p " ${white}Your choice: ${yellow}" choice
     echo -e "${white}"
     case "${choice}" in
-      1) express_run 5; exit 0;;
-      2) express_run 4; exit 0;;
-      3) main_menu; break;;
+      [1-3]) choice=$(echo "$actions" | cut -d ' ' -f "$choice");;
       Q|q) clear; exit 0;;
+      *) choice="";;
+    esac
+    case "${choice}" in
+      all) express_run 5; exit 0;;
+      keep) express_run 4; exit 0;;
+      advanced) main_menu; break;;
       *) error_msg "Please select a correct choice!";;
     esac
   done
