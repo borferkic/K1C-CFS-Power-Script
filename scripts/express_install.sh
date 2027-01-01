@@ -367,9 +367,9 @@ function express_option(){
 }
 
 function express_powerscreen_note(){
-  echo " PowerScreen replaces the Creality screen. Creality Cloud, Creality Print"
-  echo " over Wi-Fi and the Creality updates stop working. You can go back whenever"
-  echo " you want."
+  echo "  PowerScreen replaces the Creality screen. Creality Cloud,"
+  echo "  Creality Print over Wi-Fi and the Creality updates stop"
+  echo "  working. You can go back whenever you want."
 }
 
 # First screen of the script. What it offers depends on what is installed.
@@ -419,37 +419,64 @@ function express_updated(){
   echo
 }
 
-# Shows the next option of the start screen and adds its action to the list. $3 is an optional green text.
+# Header of the start screen: the name over four filaments, the same ones of the boot animation.
+function start_title(){
+  clear
+  echo -e "
+  ${yellow}█▀█ █▀█ █ █ █ █▀▀ █▀█   █▀▀ █▀▀ █▀█ █ █▀█ ▀█▀
+  █▀▀ █ █ █ █ █ █▀▀ █▀▄   ▀▀█ █   █▀▄ █ █▀▀  █
+  ▀   ▀▀▀  ▀▀▀  ▀▀▀ ▀ ▀   ▀▀▀ ▀▀▀ ▀ ▀ ▀ ▀    ▀${white}
+
+  \033[38;5;203m━━━━━━━━━━━━━━━\033[38;5;214m━━━━━━━━━━━━━━━\033[38;5;75m━━━━━━━━━━━━━━━\033[38;5;78m━━━━━━━━━━━━━━━${white}
+  for the Creality K1C                           ${grey}version $(cyan=""; white=""; get_script_version | sed 's/v//')${white}
+"
+}
+
+# Shows the next option of the start screen and adds its action to the list. $3 is an optional note.
+# The recommended one is always the first and is highlighted.
 function start_option(){
   actions="$actions $1"
-  express_option "$(echo "$actions" | wc -w)" "$2" "$3"
+  if [ "$3" = "recommended" ]; then
+    printf '  \033[48;5;220;38;5;16m 1  %-27s%12s %s\n' "$2" "$3" "$white"
+  else
+    echo -e "   ${yellow}$(echo "$actions" | wc -w)${white}  ${2}  ${grey}${3}${white}"
+  fi
 }
 
 function start_menu(){
-  local choice actions="" version=""
-  express_title
+  local choice actions="" version="" grey="\033[38;5;245m" powerscreen="${green}●${white} PowerScreen"
+  start_title
   if ! express_has_package; then
-    echo " Welcome! Let's get your printer ready."
+    echo "  Welcome! Let's get your printer ready."
     echo
-    echo -e "   ${green}✓${white} Control it from your phone or computer"
-    echo -e "   ${green}✓${white} Better start, purge and filament change"
-    echo -e "   ${green}✓${white} PowerScreen on the touch screen of the printer"
-    echo -e "   ${green}✓${white} Tools for the CFS"
+    echo -e "  \033[38;5;203m●${white} Control it from your phone or computer"
+    echo -e "  \033[38;5;214m●${white} Better start, purge and filament change"
+    echo -e "  \033[38;5;75m●${white} PowerScreen on the touch screen of the printer"
+    echo -e "  \033[38;5;78m●${white} Tools for the CFS"
     echo
-    echo -e " ${yellow}Good to know${white}"
+    echo -e "  ${yellow}Good to know${white}"
     express_powerscreen_note
-  elif express_has_powerscreen; then
-    echo -e " ${green}✓ Everything is installed${white}      version $(get_script_version | sed 's/v//')"
+    echo
   else
-    echo -e " ${green}✓ Installed, with the Creality screen${white}      version $(get_script_version | sed 's/v//')"
+    express_has_powerscreen || powerscreen="${grey}○ PowerScreen  (you have the Creality screen)${white}"
+    echo -e "  ${green}●${white} Web control                ${green}●${white} CFS tools"
+    echo -e "  ${green}●${white} Macros and bed             ${powerscreen}"
     echo
-    express_powerscreen_note
+    echo -e "  ${grey}Fluidd${white}   ${cyan}http://$(check_ipaddress):4408${white}"
+    echo
+    if ! express_has_powerscreen; then
+      express_powerscreen_note
+      echo
+    fi
   fi
   if [ "$UPDATE_AVAILABLE" = "true" ]; then
     version=$(git -C "$HELPER_SCRIPT_FOLDER" describe --always --tags FETCH_HEAD | sed 's/v//; s/-.*//')
-    echo -e " ${yellow}↑ Version ${version} is available${white}"
+    echo -e "  ${yellow}↑ Version ${version} is ready to install${white}"
+    echo
+  elif express_has_package && express_has_powerscreen; then
+    echo -e "  ${green}✓ Everything is installed${white}"
+    echo
   fi
-  echo
   express_edited_note
   if [ "$UPDATE_AVAILABLE" = "true" ]; then
     start_option update "Update everything" "recommended"
@@ -457,7 +484,7 @@ function start_menu(){
   if ! express_has_package; then
     start_option all "Install everything" "recommended"
     start_option keep "Install, but keep the Creality screen"
-    start_option advanced "Let me choose  (advanced menu)"
+    start_option advanced "Let me choose" "advanced menu"
     if express_has_something; then
       start_option remove "Remove everything"
     fi
@@ -469,14 +496,14 @@ function start_menu(){
       start_option keep "Repair the installation"
     fi
     start_option remove "Remove everything"
-    start_option advanced "Advanced menu  (one module at a time)"
+    start_option advanced "Advanced menu" "one module at a time"
   fi
-  express_option q "Exit"
+  echo -e "   ${yellow}q${white}  Exit"
   echo
-  echo " Macros you have edited are never overwritten when you install or update."
+  echo "  Macros you have edited are never overwritten when you install or update."
   echo
   while true; do
-    read -p " ${white}Your choice: ${yellow}" choice
+    read -p "  ${yellow}Your choice: ${white}" choice
     echo -e "${white}"
     case "${choice}" in
       [1-5]) choice=$(echo $actions | cut -d ' ' -f "$choice");;

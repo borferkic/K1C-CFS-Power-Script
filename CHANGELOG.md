@@ -2,6 +2,13 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.8.3
+
+### Changed
+- **New start screen.** When you type `helper` you now see the name of the script over four filament colors, what is installed, the address of Fluidd and the recommended option highlighted. The options are the same as before.
+
+**Tested in a simulation with the K1C firmware,** not yet on a printer.
+
 ## v1.8.2
 
 ### Fixed
