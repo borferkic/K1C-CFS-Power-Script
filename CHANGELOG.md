@@ -2,6 +2,23 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.5
+
+### Fixed
+- **Power Macros, `PS_NOCFS_UNLOAD_FILAMENT`: the acceleration stayed changed.** After cutting the filament it now goes back to the values it had.
+- **Moonraker Timelapse: Moonraker was not restarted.** The module changes the Moonraker configuration, but only Klipper was restarted. Both are now restarted when installing and when removing it.
+- **Git Backup: Stop did not disable the service.** The automatic backups came back after a reboot. They now stay off until you resume them.
+- **Fluidd updates deleted the CFS panel and the theme logos.** Updating Fluidd from its own interface empties its folder. Moonraker now keeps those files, and the script adds the panel and the themes back to Fluidd the next time it starts.
+- **M600 Support:** the installer now says that the slicer needs `m600` in lowercase.
+
+### Removed
+- **Remove and Information menus:** Improved Shapers, Fans Control Macros and Useful Macros. No release of this script could install them.
+- **Tools menu:** *Fix printing Gcode files from folder*. The firmware already prints from folders and the old file is not compatible with it. The options after it move up one number.
+
+Checked in simulation with the factory configuration of the K1C (firmware 2.3.5.34), not on the printer yet.
+
+**To get it:** update the script, run it once (it restarts Moonraker) and reapply *Power Macros* (Install menu, option 6).
+
 ## v1.4.4
 
 ### Fixed

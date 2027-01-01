@@ -85,10 +85,10 @@ if [ "$PAUSE" = 1 ]; then
     exit 0
 elif [ "$STOP" = 1 ]; then
     echo "Info: Stopping automatic backups until manually restarted..."
-    if [ -f mv /etc/init.d/S52Git-Backup ];then
+    if [ -f /etc/init.d/S52Git-Backup ];then
+        /etc/init.d/S52Git-Backup stop
         mv /etc/init.d/S52Git-Backup /etc/init.d/disabled.S52Git-Backup
     fi
-    /etc/init.d/S52Git-Backup stop
     exit 0
 elif [ "$RESUME" = 1 ]; then
     echo "Info: Resuming automatic backups..."

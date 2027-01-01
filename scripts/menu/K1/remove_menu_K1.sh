@@ -41,19 +41,6 @@ function remove_menu_ui_k1() {
   menu_option '19' 'Remove' 'CFS Diagnostics'
   menu_option '20' 'Remove' 'CFS Custom Filaments'
   hr
-  if [ -d "$IMP_SHAPERS_FOLDER" ] || [ -f "$FAN_CONTROLS_FILE" ] || [ -f "$USEFUL_MACROS_FILE" ]; then
-    subtitle '•LEGACY (no longer installable):'
-    if [ -d "$IMP_SHAPERS_FOLDER" ]; then
-      menu_option ' x' 'Remove' 'Improved Shapers Calibrations'
-    fi
-    if [ -f "$FAN_CONTROLS_FILE" ]; then
-      menu_option ' y' 'Remove' 'Fans Control Macros'
-    fi
-    if [ -f "$USEFUL_MACROS_FILE" ]; then
-      menu_option ' z' 'Remove' 'Useful Macros'
-    fi
-    hr
-  fi
   inner_line
   hr
   bottom_menu_option 'b' 'Back to [Main Menu]' "${yellow}"
@@ -125,14 +112,10 @@ function remove_menu_k1() {
           error_msg "Klipper Gcode Shell Command is needed to use CFS Custom Filaments, please uninstall it first!"
         elif [ -f "$CAMERA_SETTINGS_FILE" ]; then
           error_msg "Klipper Gcode Shell Command is needed to use Camera Settings Control, please uninstall it first!"
-        elif [ -d "$IMP_SHAPERS_FOLDER" ]; then
-          error_msg "Klipper Gcode Shell Command is needed to use Improved Shapers Calibrations, please uninstall it first!"
         elif [ -f "$GIT_BACKUP_FILE" ]; then
           error_msg "Klipper Gcode Shell Command is needed to use Git Backup, please uninstall it first!"
         elif [ -f "$POWER_CONFIG_BACKUP_FOLDER/gcode_macro.cfg" ]; then
           error_msg "Klipper Gcode Shell Command is needed to use Power Macros, please remove them first!"
-        elif [ -f "$USEFUL_MACROS_FILE" ]; then
-          error_msg "Klipper Gcode Shell Command is needed to use Useful Macros, please uninstall it first!"
         else
           run "remove_gcode_shell_command" "remove_menu_ui_k1"
         fi;;
@@ -225,27 +208,6 @@ function remove_menu_k1() {
           error_msg "CFS Custom Filaments is not installed!"
         else
           run "remove_cfs_custom_filaments" "remove_menu_ui_k1"
-        fi;;
-      Y|y)
-        # Fans Control Macros was retired (own cfg files replace it); only removal is offered.
-        if [ ! -f "$FAN_CONTROLS_FILE" ]; then
-          error_msg "Fans Control Macros are not installed!"
-        else
-          run "remove_fans_control_macros" "remove_menu_ui_k1"
-        fi;;
-      Z|z)
-        # Useful Macros was retired (own cfg files replace it); only removal is offered.
-        if [ ! -f "$USEFUL_MACROS_FILE" ]; then
-          error_msg "Useful Macros are not installed!"
-        else
-          run "remove_useful_macros" "remove_menu_ui_k1"
-        fi;;
-      X|x)
-        # C-001: module retired from the Install menu; only removal is offered.
-        if [ ! -d "$IMP_SHAPERS_FOLDER" ]; then
-          error_msg "Improved Shapers Calibrations are not installed!"
-        else
-          run "remove_improved_shapers" "remove_menu_ui_k1"
         fi;;
       B|b)
         clear; main_menu; break;;

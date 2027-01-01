@@ -24,18 +24,6 @@ function allow_updating_klipper_files_message(){
   bottom_line
 }
 
-function printing_gcode_from_folder_message(){
-  top_line
-  title 'Fix printing Gcode files from folder' "${yellow}"
-  inner_line
-  hr
-  echo -e " │ ${cyan}From Fluidd or Mainsail it's possible to classify your Gcode   ${white}│"
-  echo -e " │ ${cyan}files in folders but by default it's not possible to start     ${white}│"
-  echo -e " │ ${cyan}a print from a folder. This fix allows that.                   ${white}│"
-  hr
-  bottom_line
-}
-
 function enable_camera_settings_message(){
   top_line
   title 'Enable camera settings in Moonraker' "${yellow}"
@@ -134,34 +122,6 @@ function allow_updating_klipper_files(){
         return;;
       N|n)
         error_msg "Authorization canceled!"
-        return;;
-      *)
-        error_msg "Please select a correct choice!";;
-    esac
-  done
-}
-
-function printing_gcode_from_folder(){
-  printing_gcode_from_folder_message
-  local yn
-  while true; do
-    read -p "${white} Do you want to apply fix for ${green}printing Gcode files from folder ${white}? (${yellow}y${white}/${yellow}n${white}): ${yellow}" yn
-    case "${yn}" in
-      Y|y)
-        echo -e "${white}"
-        echo -e "Info: Deleting files..."
-        if [ -f "$KLIPPER_KLIPPY_FOLDER"/gcode.py ]; then
-          rm -f "$KLIPPER_KLIPPY_FOLDER"/gcode.py
-          rm -f "$KLIPPER_KLIPPY_FOLDER"/gcode.pyc
-        fi
-        echo -e "Info: Linking files..."
-        ln -sf "$KLIPPER_GCODE_URL" "$KLIPPER_KLIPPY_FOLDER"/gcode.py
-        echo -e "Info: Restarting Klipper service..."
-        restart_klipper
-        ok_msg "Fix has been applied successfully!"
-        return;;
-      N|n)
-        error_msg "Installation canceled!"
         return;;
       *)
         error_msg "Please select a correct choice!";;

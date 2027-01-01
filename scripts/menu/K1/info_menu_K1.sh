@@ -42,16 +42,6 @@ function info_menu_ui_k1() {
   subtitle '•IMPROVEMENTS:'
   info_line "$(check_file_k1 "$BUZZER_FILE")" 'Buzzer Support'
   info_line "$(check_folder_k1 "$NOZZLE_CLEANING_FOLDER")" 'Nozzle Cleaning Fan Control'
-  if [ -f "$FAN_CONTROLS_FILE" ]; then
-    info_line "$(check_file_k1 "$FAN_CONTROLS_FILE")" 'Fans Control Macros (legacy)'
-  fi
-  # C-001: module retired; only shown for legacy installs.
-  if [ -d "$IMP_SHAPERS_FOLDER" ]; then
-    info_line "$(check_folder_k1 "$IMP_SHAPERS_FOLDER")" 'Improved Shapers Calibrations (legacy)'
-  fi
-  if [ -f "$USEFUL_MACROS_FILE" ]; then
-    info_line "$(check_file_k1 "$USEFUL_MACROS_FILE")" 'Useful Macros (legacy)'
-  fi
   info_line "$(check_file_k1 "$SAVE_ZOFFSET_FILE")" 'Save Z-Offset Macros'
   info_line "$(check_file_k1 "$SCREWS_ADJUST_FILE")" 'Screws Tilt Adjust Support'
   info_line "$(check_file_k1 "$M600_SUPPORT_FILE")" 'M600 Support'

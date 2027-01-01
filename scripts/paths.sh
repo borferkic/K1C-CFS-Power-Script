@@ -54,9 +54,7 @@ function set_paths() {
   # Klipper #
   KLIPPER_EXTRAS_FOLDER="/usr/share/klipper/klippy/extras"
   KLIPPER_CONFIG_FOLDER="${PRINTER_DATA_FOLDER}/config"
-  KLIPPER_KLIPPY_FOLDER="/usr/share/klipper/klippy"
   KLIPPER_SERVICE_URL="${HS_FILES}/services/S55klipper_service"
-  KLIPPER_GCODE_URL="${HS_FILES}/fixes/gcode.py"
   
   # Fluidd #
   FLUIDD_FOLDER="${USR_DATA}/fluidd"
@@ -93,18 +91,6 @@ function set_paths() {
   NOZZLE_CLEANING_URL1="${HS_FILES}/nozzle-cleaning-fan-control/__init__.py"
   NOZZLE_CLEANING_URL2="${HS_FILES}/nozzle-cleaning-fan-control/prtouch_v2_fan.pyc"
   NOZZLE_CLEANING_URL3="${HS_FILES}/nozzle-cleaning-fan-control/nozzle-cleaning-fan-control.cfg"
-  
-  # Fans Control Macros #
-  FAN_CONTROLS_FILE="${HS_CONFIG_FOLDER}/fans-control.cfg"
-  FAN_CONTROLS_URL="${HS_FILES}/macros/fans-control.cfg"
-  
-  # Improved Shapers Calibrations #
-  IMP_SHAPERS_FOLDER="${HS_CONFIG_FOLDER}/improved-shapers"
-  IMP_SHAPERS_URL="${HS_FILES}/improved-shapers"
-  
-  # Useful Macros #
-  USEFUL_MACROS_FILE="${HS_CONFIG_FOLDER}/useful-macros.cfg"
-  USEFUL_MACROS_URL="${HS_FILES}/macros/useful-macros.cfg"
   
   # Save Z-Offset Macros #
   SAVE_ZOFFSET_FILE="${HS_CONFIG_FOLDER}/save-zoffset.cfg"

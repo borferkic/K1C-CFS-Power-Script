@@ -392,10 +392,10 @@ from Fluidd or Mainsail (**Settings → Software Updates**).
 | Menu | Content |
 |---|---|
 | `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Mainsail, 4 Entware, 5 Klipper Gcode Shell Command, 6 Power Macros, 7 Bed Coordinates Fix, 8 Buzzer Support, 9 Nozzle Cleaning Fan Control, 10 Save Z-Offset Macros, 11 Screws Tilt Adjust Support, 12 M600 Support, 13 Git Backup, 14 Moonraker Timelapse, 15 Camera Support, 16 OctoEverywhere, 17 Moonraker Obico, 18 Mobileraker Companion, 19 CFS Diagnostics, 20 CFS Custom Filaments |
-| `[Remove]` | The same 20 entries, plus *Improved Shapers Calibrations* (`x`), *Fans Control Macros* (`y`) and *Useful Macros* (`z`) when they are installed |
+| `[Remove]` | The same 20 entries |
 | `[Customize & PowerScreen]` | 1 Install / 2 Remove PowerScreen, 3 Remove / 4 Restore the Creality Web Interface, 5 Creality Dynamic Logos for Fluidd, 6 PowerUI Theme for Fluidd, 7 Install / 8 Remove CFS Panel for Fluidd |
 | `[Backup & Restore]` | Klipper configuration files and Moonraker database |
-| `[Tools]` | Klipper configuration updates, printing G-code files from folders, camera settings, service restarts, Entware updates, cache and log cleanup, firmware restore and factory reset |
+| `[Tools]` | Klipper configuration updates, camera settings, service restarts, Entware updates, cache and log cleanup, firmware restore and factory reset |
 | `[Information]` | Installed components and their status |
 
 ## Known issues

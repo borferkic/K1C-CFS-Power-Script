@@ -44,6 +44,9 @@ function install_moonraker_timelapse(){
         fi
         echo -e "Info: Updating ffmpeg..."
         "$ENTWARE_FILE" update && "$ENTWARE_FILE" upgrade ffmpeg
+        echo -e "Info: Restarting Moonraker service..."
+        stop_moonraker
+        start_moonraker
         echo -e "Info: Restarting Klipper service..."
         restart_klipper
         ok_msg "Moonraker Timelapse has been installed successfully!"
@@ -89,6 +92,9 @@ function remove_moonraker_timelapse(){
         if [ ! -n "$(ls -A "$HS_CONFIG_FOLDER")" ]; then
           rm -rf "$HS_CONFIG_FOLDER"
         fi
+        echo -e "Info: Restarting Moonraker service..."
+        stop_moonraker
+        start_moonraker
         echo -e "Info: Restarting Klipper service..."
         restart_klipper
         ok_msg "Moonraker Timelapse has been removed successfully!"

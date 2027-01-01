@@ -26,6 +26,32 @@ function migrate_update_manager_entry(){
   fi
 }
 
+# A Fluidd update from Moonraker empties the Fluidd folder. Keep the files of the CFS panel and of the
+# themes: with them, the migrations below know what was installed and add it back to Fluidd.
+function migrate_fluidd_persistent_files(){
+  [ -f "$MOONRAKER_CFG" ] || return 0
+  grep -q "^\[update_manager fluidd\]" "$MOONRAKER_CFG" || return 0
+  if awk '/^\[/ { in_section = ($0 ~ /^\[update_manager fluidd\]/) }
+          in_section && /^persistent_files[ \t]*:/ { found = 1 }
+          END { exit !found }' "$MOONRAKER_CFG"; then
+    return 0
+  fi
+  echo -e "${white}Info: Keeping the CFS panel and the themes when Fluidd is updated..."
+  awk '{ print }
+       /^\[update_manager fluidd\]/ {
+         print "persistent_files:"
+         print "  power-cfs-panel.js"
+         print "  logo_power_script.svg"
+         print "  logo_creality_v2.svg"
+       }' "$MOONRAKER_CFG" > "${MOONRAKER_CFG}.tmp"
+  mv "${MOONRAKER_CFG}.tmp" "$MOONRAKER_CFG"
+  if [ -d "$MOONRAKER_FOLDER" ]; then
+    echo -e "Info: Restarting Moonraker service..."
+    stop_moonraker
+    start_moonraker
+  fi
+}
+
 # Version 1.0.1 installed the Y axis fix together with the Power Macros and kept
 # the original printer.cfg in the Power Macros backup. Move what the Bed
 # Coordinates Fix needs to its own backup folder.
@@ -213,6 +239,7 @@ function migrate_remove_kamp(){
 
 function run_migrations(){
   migrate_update_manager_entry
+  migrate_fluidd_persistent_files
   migrate_remove_kamp
   migrate_split_power_config
   migrate_stepper_y_gcode_max
