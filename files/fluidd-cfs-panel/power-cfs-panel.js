@@ -5,8 +5,9 @@
  * spool in the real color, the material, the remaining filament and the loaded slot) and the
  * humidity and temperature of the box. Click a spool to edit its material and color.
  *
- * It starts docked in the dashboard, under the cards of its column. The button in its title bar
- * undocks it into a floating card that can be dragged anywhere; the same button docks it again.
+ * It starts docked in the dashboard, under the cards of its column. Drag it by its title to place it
+ * between the Fluidd cards. The button in its title bar undocks it into a floating card that can be
+ * dragged anywhere; the same button docks it again.
  * The mode, the position and the collapsed state are kept in this browser.
  *
  * It talks to Moonraker only (the Klipper "box" object and the gcode script endpoint), so it does
@@ -30,7 +31,10 @@
   var STYLE_ID = "power-cfs-style";
   var STORE_KEY = "power-cfs-panel";
   var POLL_MS = 3000;
+  var POLL_DISCONNECTED_MS = 10000;
   var POLL_ABSENT_MS = 30000;
+  var FETCH_TIMEOUT_MS = 10000;
+  var OFFLINE_FAILURES = 2;
   var MOUNT_MS = 1200;
   var AUTOFLOAT_MS = 15000;
   var VERIFY_MS = 2500;
@@ -41,6 +45,9 @@
   var DIAG_LOG_URL = "/server/files/logs/cfs_diag.log";
   var DIAG_LOGS_LIST_URL = "/server/files/list?root=logs";
   var MARGIN = 8;
+  var DRAG_START_PX = 6;
+  var SCROLL_EDGE_PX = 60;
+  var SCROLL_STEP_PX = 12;
   var SLOT_LETTERS = ["A", "B", "C", "D"];
   var PALETTE = ["#ffffff", "#2b2b2b", "#9ca3af", "#ef4444", "#f97316", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#ec4899"];
 
@@ -110,7 +117,8 @@
 
   var card, badgesEl, bodyEl, collapseBtn, modeBtn, headEl;
   var modal = null;
-  var prefs = { mode: "docked", x: null, y: null, collapsed: false };
+  var keyboardSlot = "";    // the slot whose editor was opened with the keyboard: it gets the focus back
+  var prefs = { mode: "docked", x: null, y: null, collapsed: false, above: [], below: [] };
   var latest = null;
   var CUSTOM = {};          // ids of the custom filaments (from cfs-custom-materials.json)
   var macrosReady = false;  // the CFS_ADD_MATERIAL macro exists (module "CFS Custom Filaments" installed)
@@ -120,6 +128,7 @@
   var refreshError = "";
   var lastSignature = "";
   var pollTimer = null;
+  var failures = 0;         // failed status reads in a row
   var noDockSince = 0;
   var autoFloat = false;
 
@@ -135,6 +144,8 @@
           prefs.y = saved.y;
         }
         prefs.collapsed = !!saved.collapsed;
+        if (Array.isArray(saved.above)) prefs.above = saved.above;
+        if (Array.isArray(saved.below)) prefs.below = saved.below;
       }
     } catch (e) {}
   }
@@ -247,7 +258,10 @@
   }
 
   function fetchStatus() {
-    return fetch("/printer/objects/query?box&print_stats", { credentials: "same-origin" })
+    var options = { credentials: "same-origin" };
+    // A printer that is turned off does not answer at all.
+    if (window.AbortSignal && AbortSignal.timeout) options.signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+    return fetch("/printer/objects/query?box&print_stats", options)
       .then(function (response) {
         if (!response.ok) throw new Error("HTTP " + response.status);
         return response.json();
@@ -386,8 +400,12 @@
       c + "{overflow:hidden}",
       c + " *{box-sizing:border-box}",
       c + ".pcfs-floating{position:fixed;z-index:1000;width:min(420px,calc(100vw - 16px));margin:0!important;box-shadow:none!important;font-family:Roboto,sans-serif;font-size:1rem;line-height:1.5}",
-      c + ".pcfs-floating .card-heading{cursor:grab;touch-action:none;user-select:none}",
-      c + ".pcfs-floating.pcfs-dragging .card-heading{cursor:grabbing}",
+      c + ".pcfs-floating .card-heading{touch-action:none}",
+      c + ".pcfs-floating.pcfs-dragging{opacity:1}",
+      c + " .card-heading{cursor:grab;user-select:none}",
+      c + " .pcfs-grip{display:inline-block;padding-right:24px;touch-action:none}",
+      c + ".pcfs-dragging{opacity:.5}",
+      ".pcfs-drop{position:fixed;z-index:1001;height:4px;border-radius:2px;background:var(--v-primary-base,#2196f3);pointer-events:none}",
       c + " .pcfs-body{padding:16px}",
       c + ".pcfs-collapsed .pcfs-body{display:none}",
       c + " .pcfs-row{display:flex;align-items:center;gap:8px}",
@@ -402,6 +420,7 @@
       c + " .pcfs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}",
       c + " .pcfs-tile{position:relative;background:rgba(255,255,255,.04);border:1px solid " + line + ";border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;min-width:0;cursor:pointer;transition:background .2s ease,border-color .2s ease}",
       c + " .pcfs-tile:hover{background:rgba(255,255,255,.08)}",
+      c + " .pcfs-tile:focus-visible{outline:2px solid var(--v-primary-base,#2196f3);outline-offset:2px}",
       c + " .pcfs-tile.active{border-color:var(--pcfs-spool,var(--v-success-base,#4caf50))}",
       c + " .pcfs-tile.empty{opacity:.5;cursor:default}",
       c + " .pcfs-tile.empty:hover{background:rgba(255,255,255,.04)}",
@@ -474,7 +493,8 @@
     row.style.margin = "0";
 
     var title = el("div", "text-no-wrap col align-self-center");
-    title.appendChild(el("span", "font-weight-light", "CFS"));
+    title.appendChild(el("span", "font-weight-light pcfs-grip", "CFS"));
+    title.title = "Drag to move the card";
     row.appendChild(title);
 
     badgesEl = el("div", "col col-auto align-self-center pcfs-row");
@@ -498,6 +518,7 @@
     applyCollapsed();
     updateModeButton();
     enableDrag();
+    enableDockedDrag();
   }
 
   function isFloating() {
@@ -597,19 +618,132 @@
     return (!path || path === "/") && (!hash || hash === "#" || hash === "#/");
   }
 
-  // The card goes right after the draggable list of Fluidd, not inside it: Fluidd (vuedraggable)
-  // counts the children of that list when the user reorders its cards.
+  function dashboardLists() {
+    return Array.prototype.slice.call(document.querySelectorAll("main .app-draggable.list-group"));
+  }
+
+  // Without a saved position the card goes right after the list of the column with the print status.
   function findDock() {
-    var lists = document.querySelectorAll("main .app-draggable.list-group");
-    if (!lists.length) return null;
-    var chosen = lists[0];
-    for (var i = 0; i < lists.length; i++) {
-      if (lists[i].querySelector("[role='tablist'], .v-tabs")) {
-        chosen = lists[i];
-        break;
-      }
+    var lists = dashboardLists();
+    return lists.filter(function (list) { return list.querySelector("[role='tablist'], .v-tabs"); })[0] || lists[0] || null;
+  }
+
+  function cardsOf(list) {
+    return Array.prototype.filter.call(list.children, function (node) { return node !== card; });
+  }
+
+  // The name Fluidd gives to one of its cards ("camera-card"): the key of its Vue component, which
+  // can be a parent of the one that draws the card.
+  function cardName(node) {
+    for (var vm = node.__vue__; vm && vm.$el === node; vm = vm.$parent) {
+      if (vm.$vnode && vm.$vnode.key) return String(vm.$vnode.key);
     }
-    return chosen.parentNode ? { list: chosen, column: chosen.parentNode } : null;
+    return "";
+  }
+
+  function findCard(names) {
+    var nodes = {};
+    dashboardLists().forEach(function (list) {
+      cardsOf(list).forEach(function (node) { nodes[cardName(node)] = node; });
+    });
+    return names.map(function (name) { return nodes[name]; }).filter(Boolean)[0] || null;
+  }
+
+  // Next to the card it was dropped by. That card can be hidden (Klipper stopped, no webcam), so the
+  // nearest visible one is used.
+  function dock() {
+    var above = findCard(prefs.above);
+    var below = above ? null : findCard(prefs.below);
+    var near = above || below;
+    var list = near ? near.parentNode : findDock();
+    if (!list) return false;
+    // While the user reorders the Fluidd cards, ours has to be outside the list: Fluidd counts its children.
+    if (!near || list.closest(".drag")) near = list;
+    if (near === below) {
+      if (near.previousElementSibling !== card) list.insertBefore(card, near);
+    } else if (near.nextElementSibling !== card) {
+      near.parentNode.insertBefore(card, near.nextSibling);
+    }
+    return true;
+  }
+
+  // Where the card would go if it was dropped at this point of the screen.
+  function dropTarget(x, y) {
+    var list = dashboardLists().filter(function (item) {
+      var box = item.parentNode.getBoundingClientRect();
+      return x >= box.left && x <= box.right;
+    })[0];
+    if (!list) return null;
+    var cards = cardsOf(list);
+    var index = cards.filter(function (node) {
+      var box = node.getBoundingClientRect();
+      return y > box.top + box.height / 2;
+    }).length;
+    return { list: list, cards: cards, index: index };
+  }
+
+  // Docked, the card stays where it is while a line shows the place where it will be dropped.
+  function enableDockedDrag() {
+    var line = el("div", "pcfs-drop");
+    var start = null, point = null, target = null, scroller = null;
+
+    function update() {
+      target = dropTarget(point.x, point.y);
+      if (!target || !target.cards.length) { line.remove(); return; }
+      var next = target.cards[target.index];
+      var box = (next || target.cards[target.index - 1]).getBoundingClientRect();
+      line.style.left = box.left + "px";
+      line.style.width = box.width + "px";
+      // Always in view, also when the edge of a tall card is not.
+      var top = next ? box.top - 8 : box.bottom + 4;
+      line.style.top = Math.min(Math.max(top, SCROLL_EDGE_PX), window.innerHeight - MARGIN) + "px";
+      document.body.appendChild(line);
+    }
+
+    function move(event) {
+      if (event.pointerId !== start.id) return;
+      point = { x: event.clientX, y: event.clientY };
+      if (!scroller) {
+        if (Math.abs(point.x - start.x) + Math.abs(point.y - start.y) < DRAG_START_PX) return;
+        card.classList.add("pcfs-dragging");
+        scroller = window.setInterval(function () {
+          if (point.y < SCROLL_EDGE_PX) window.scrollBy(0, -SCROLL_STEP_PX);
+          else if (point.y > window.innerHeight - SCROLL_EDGE_PX) window.scrollBy(0, SCROLL_STEP_PX);
+          update();
+        }, 16);
+      }
+      update();
+    }
+
+    function stop(event) {
+      if (event.type === "keydown" ? event.key !== "Escape" : event.pointerId !== start.id) return;
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", stop);
+      document.removeEventListener("pointercancel", stop);
+      document.removeEventListener("keydown", stop);
+      window.clearInterval(scroller);
+      scroller = null;
+      line.remove();
+      card.classList.remove("pcfs-dragging");
+      if (event.type !== "pointerup" || !target) return;
+      prefs.above = target.cards.slice(0, target.index).map(cardName).reverse();
+      prefs.below = target.cards.slice(target.index).map(cardName);
+      savePrefs();
+      ensureMounted();
+    }
+
+    headEl.addEventListener("pointerdown", function (event) {
+      if (isFloating() || event.button !== 0 || event.target.closest("button")) return;
+      // With a finger, only from the word CFS: the rest of the title scrolls the page.
+      if (event.pointerType === "touch" && !event.target.closest(".pcfs-grip")) return;
+      if (card.parentNode.closest(".drag")) return;
+      start = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      target = null;
+      document.addEventListener("pointermove", move);
+      document.addEventListener("pointerup", stop);
+      document.addEventListener("pointercancel", stop);
+      document.addEventListener("keydown", stop);
+    });
   }
 
   function ensureMounted() {
@@ -639,8 +773,7 @@
       return;
     }
 
-    var dock = findDock();
-    if (!dock) {
+    if (!dock()) {
       // The dashboard did not show up (other layout, slow page): show the card floating meanwhile.
       if (!noDockSince) noDockSince = Date.now();
       else if (Date.now() - noDockSince > AUTOFLOAT_MS) {
@@ -651,9 +784,6 @@
       return;
     }
     noDockSince = 0;
-    if (card.parentNode !== dock.column) {
-      dock.column.insertBefore(card, dock.list.nextSibling);
-    }
   }
 
   // ---------- Rendering ----------
@@ -682,7 +812,17 @@
       if (unit.active === i) tile.appendChild(el("div", "pcfs-dot"));
       if (slot.kind !== "empty") {
         tile.title = "Edit this spool";
-        tile.addEventListener("click", function () { openEditor(unit, i); });
+        tile.tabIndex = 0;
+        tile.setAttribute("role", "button");
+        tile.setAttribute("data-slot", unit.id + SLOT_LETTERS[i]);
+        tile.addEventListener("click", function () { keyboardSlot = ""; openEditor(unit, i); });
+        tile.addEventListener("keydown", function (event) {
+          if (event.key !== "Enter" && event.key !== " ") return;
+          event.preventDefault();
+          openEditor(unit, i);
+          keyboardSlot = unit.id + SLOT_LETTERS[i];
+          modal.querySelector("select").focus();
+        });
       }
       grid.appendChild(tile);
     });
@@ -703,9 +843,14 @@
     if (signature === lastSignature) return;
     lastSignature = signature;
 
+    var focused = bodyEl.contains(document.activeElement) && document.activeElement.getAttribute("data-slot");
     bodyEl.textContent = "";
     badgesEl.textContent = "";
 
+    if (data.offline) {
+      bodyEl.appendChild(el("div", "pcfs-note", "No data from the printer."));
+      return;
+    }
     if (!data.connected || !data.units.length) {
       bodyEl.appendChild(el("div", "pcfs-note", "CFS disconnected."));
     } else {
@@ -740,7 +885,13 @@
       }
       bodyEl.appendChild(footer);
     }
+    if (focused) focusSlot(focused);
     if (card && isFloating() && card.parentNode) clampPosition();
+  }
+
+  function focusSlot(slot) {
+    var tile = bodyEl.querySelector("[data-slot='" + slot + "']");
+    if (tile) tile.focus();
   }
 
   // The same command the printer screen sends: BOX_INFO_REFRESH ADDR=<box> NUM=15 (15 = every slot) pre-loads
@@ -779,6 +930,7 @@
   function closeEditor() {
     if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
     modal = null;
+    if (keyboardSlot) focusSlot(keyboardSlot);
   }
 
   function uniq(list) {
@@ -1392,6 +1544,7 @@
     }
     fetchStatus()
       .then(function (data) {
+        failures = 0;
         latest = data;
         if (!data) {
           // The printer has no CFS object: nothing to show.
@@ -1405,10 +1558,15 @@
         }
         render(data);
         ensureMounted();
-        schedule(POLL_MS);
+        schedule(data.connected ? POLL_MS : POLL_DISCONNECTED_MS);
       })
       .catch(function () {
-        // Moonraker unreachable (restarting, offline): keep what is shown and retry.
+        // One failed read can happen; after that, do not show old data as if it was current.
+        failures++;
+        if (card && failures >= OFFLINE_FAILURES) {
+          latest = { offline: true };
+          render(latest);
+        }
         schedule(POLL_MS);
       });
   }
@@ -1430,6 +1588,12 @@
     });
     // Fluidd rebuilds the dashboard when the user changes page or edits the layout.
     window.setInterval(ensureMounted, MOUNT_MS);
+    // ...and the card has to leave the list before the user picks up a Fluidd card.
+    document.addEventListener("pointerdown", ensureMounted, true);
+    // Escape closes the window that is open, like its close button.
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && modal) modal.querySelector(".pcfs-dialog-head button").click();
+    });
   }
 
   if (document.readyState === "loading") {

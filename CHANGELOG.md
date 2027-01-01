@@ -2,6 +2,22 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.4.7
+
+### Added
+- **CFS panel for Fluidd: move the card between the Fluidd cards.** Drag it by its title (with a finger, by the word *CFS*) and drop it in any column. A line shows where it will go and `Esc` cancels. The place is kept in the browser. While you use Fluidd's own layout mode, the card waits below its column.
+- **CFS panel for Fluidd: keyboard.** `Tab` and `Enter` open a spool, `Esc` closes the window.
+
+### Changed
+- **CFS panel for Fluidd:** without the CFS connected it asks the printer every 10 seconds instead of every 3.
+
+### Fixed
+- **CFS panel for Fluidd:** when Moonraker or Klipper did not answer, the card kept showing the last data as if it was current. It now says *No data from the printer* and recovers by itself.
+
+Checked in a browser with Fluidd v1.39.0 and a simulated printer, not on the printer yet.
+
+**To get it:** update the script, run it once, close every Fluidd tab and open it again.
+
 ## v1.4.6
 
 ### Changed
