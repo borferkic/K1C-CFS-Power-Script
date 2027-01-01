@@ -2,6 +2,21 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.8.0
+
+### Added
+- **Update everything:** when there is a new version, the start screen shows it and one option downloads it, applies it and restarts Klipper. If something fails, it says what happened and what to do.
+- **The Power Macros are updated too.** Until now you had to reapply them by hand after an update.
+- **Your edited macros and settings are never overwritten.** If you changed one of these files, the new version is left next to it, with `.new` at the end of its name, and the script tells you once.
+
+### Changed
+- If you update from Fluidd, the macros are applied the next time you open the script with `helper`.
+- The confirmation of **Remove everything** says that a copy of your edited macros and settings is saved first.
+
+**To get this version,** the script still updates the old way: answer `y` and type `helper` again. *Update everything* works from the next version on.
+
+**Tested in a simulation with the K1C firmware,** updating from v1.0.0, v1.3.6, v1.4.0, v1.4.4 and v1.7.0, not yet on a printer.
+
 ## v1.7.0
 
 ### Added

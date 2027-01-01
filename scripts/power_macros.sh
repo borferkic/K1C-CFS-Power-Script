@@ -7,6 +7,30 @@ set -e
 # Files replaced by this module (the originals are backed up first).
 POWER_CONFIG_FILES="printer_params.cfg box.cfg gcode_macro.cfg"
 
+# Every file that this module copies, as "source|destination".
+function power_files(){
+  local file
+  for file in $POWER_CONFIG_FILES; do
+    echo "$POWER_CONFIG_FIXES_FOLDER/$file|$KLIPPER_CONFIG_FOLDER/$file"
+  done
+  echo "$ADAPTIVE_PRINT_URL|$ADAPTIVE_PRINT_FILE"
+  echo "$PS_SWITCHES_URL|$PS_SWITCHES_FILE"
+}
+
+function file_md5(){
+  md5sum "$1" | cut -d ' ' -f 1
+}
+
+# True when the file is equal to one of the versions published in any release.
+function power_file_published(){
+  grep -q "^$(file_md5 "$1") " "$POWER_FILES_PUBLISHED"
+}
+
+# Remembers that the printer already has, or was offered, this version of a file.
+function power_file_offered(){
+  grep -qx "$(file_md5 "$1")" "$POWER_FILES_OFFERED" 2>/dev/null || file_md5 "$1" >> "$POWER_FILES_OFFERED"
+}
+
 function power_macros_message(){
   top_line
   title 'Power Macros' "${yellow}"
@@ -70,6 +94,10 @@ function apply_power_macros(){
   mkdir -p "$HS_CONFIG_FOLDER"
   cp -f "$PS_SWITCHES_URL" "$PS_SWITCHES_FILE"
   cp -f "$ADAPTIVE_PRINT_URL" "$ADAPTIVE_PRINT_FILE"
+  for file in $(power_files); do
+    power_file_offered "${file%%|*}"
+    rm -f "${file#*|}.new"
+  done
   # Choices saved by the old KAMP module
   if [ -f "$HS_CONFIG_FOLDER/variables.cfg" ]; then
     sed -i '/^kamp_/d' "$HS_CONFIG_FOLDER/variables.cfg"
@@ -140,6 +168,10 @@ function remove_power_macros(){
           fi
         done
         rmdir "$POWER_CONFIG_BACKUP_FOLDER" 2>/dev/null || true
+        for file in $(power_files); do
+          rm -f "${file#*|}.new"
+        done
+        rm -f "$POWER_FILES_OFFERED"
         sed -i '/^\[include Helper-Script\/adaptive-print\.cfg\]/d' "$PRINTER_CFG"
         rm -f "$ADAPTIVE_PRINT_FILE" "$PS_SWITCHES_FILE" "${PS_SWITCHES_FILE}c"
         echo -e "Info: Restarting Klipper service..."

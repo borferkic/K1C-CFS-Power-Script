@@ -332,6 +332,7 @@ function express_remove_menu(){
     echo
   fi
   echo " Your print files, videos, print history and CFS filaments are not deleted."
+  echo " The macros and settings you edited are saved in a copy first."
   echo
   express_option 1 "Yes, remove everything"
   express_option 2 "No, go back"
@@ -372,11 +373,62 @@ function express_powerscreen_note(){
 }
 
 # First screen of the script. What it offers depends on what is installed.
+# Downloads the new version and opens it. The new version applies its own changes: see run_migrations.
+function express_update(){
+  EXPRESS_TITLE="Updating"
+  EXPRESS_NOUN="update"
+  EXPRESS_RETRY="Update everything"
+  express_log_start
+  express_check
+  express_title
+  echo " Updating. You don't need to do anything."
+  echo
+  cd "$HELPER_SCRIPT_FOLDER"
+  if ! { git reset --hard && git pull; } >> "$EXPRESS_LOG" 2>&1; then
+    express_failed "Download" "The new version could not be downloaded." "Check the Wi-Fi of the printer."
+  fi
+  exec sh "$HELPER_SCRIPT_FOLDER/helper.sh" updated
+}
+
+function express_edited_note(){
+  [ -n "$POWER_FILES_EDITED" ] || return 0
+  local file
+  echo " You edited your macros or settings, so these files were not changed:"
+  for file in $POWER_FILES_EDITED; do
+    echo "   $(basename "$file")"
+  done
+  echo " The new version is next to each one, with .new at the end of its name."
+  echo
+}
+
+# The last screen of "Update everything".
+function express_updated(){
+  EXPRESS_NOUN="update"
+  EXPRESS_RETRY="Repair the installation"
+  if [ -n "$POWER_FILES_UPDATED" ]; then
+    echo " Waiting for Klipper..."
+    if ! express_wait_klipper >> "$EXPRESS_LOG" 2>&1; then
+      express_failed "Restart and check" "Klipper did not start." "Restart the printer and wait until it is ready."
+    fi
+  fi
+  express_title
+  echo -e " ${green}✓ All done! Your K1C is up to date.${white}      version $(get_script_version | sed 's/v//')"
+  echo
+  express_edited_note
+  echo -e " To open the menu, type: ${yellow}helper${white}"
+  echo
+}
+
+# Shows the next option of the start screen and adds its action to the list. $3 is an optional green text.
+function start_option(){
+  actions="$actions $1"
+  express_option "$(echo "$actions" | wc -w)" "$2" "$3"
+}
+
 function start_menu(){
-  local choice actions
+  local choice actions="" version=""
   express_title
   if ! express_has_package; then
-    actions="all keep advanced"
     echo " Welcome! Let's get your printer ready."
     echo
     echo -e "   ${green}✓${white} Control it from your phone or computer"
@@ -386,45 +438,53 @@ function start_menu(){
     echo
     echo -e " ${yellow}Good to know${white}"
     express_powerscreen_note
-    echo
-    express_option 1 "Install everything" "recommended"
-    express_option 2 "Install, but keep the Creality screen"
-    express_option 3 "Let me choose  (advanced menu)"
-    if express_has_something; then
-      actions="$actions remove"
-      express_option 4 "Remove everything"
-    fi
   elif express_has_powerscreen; then
-    actions="all remove advanced"
     echo -e " ${green}✓ Everything is installed${white}      version $(get_script_version | sed 's/v//')"
-    echo
-    express_option 1 "Repair the installation"
-    express_option 2 "Remove everything"
-    express_option 3 "Advanced menu  (one module at a time)"
   else
-    actions="all keep remove advanced"
     echo -e " ${green}✓ Installed, with the Creality screen${white}      version $(get_script_version | sed 's/v//')"
     echo
     express_powerscreen_note
-    echo
-    express_option 1 "Add PowerScreen"
-    express_option 2 "Repair the installation"
-    express_option 3 "Remove everything"
-    express_option 4 "Advanced menu  (one module at a time)"
+  fi
+  if [ "$UPDATE_AVAILABLE" = "true" ]; then
+    version=$(git -C "$HELPER_SCRIPT_FOLDER" describe --always --tags FETCH_HEAD | sed 's/v//; s/-.*//')
+    echo -e " ${yellow}↑ Version ${version} is available${white}"
+  fi
+  echo
+  express_edited_note
+  if [ "$UPDATE_AVAILABLE" = "true" ]; then
+    start_option update "Update everything" "recommended"
+  fi
+  if ! express_has_package; then
+    start_option all "Install everything" "recommended"
+    start_option keep "Install, but keep the Creality screen"
+    start_option advanced "Let me choose  (advanced menu)"
+    if express_has_something; then
+      start_option remove "Remove everything"
+    fi
+  else
+    if express_has_powerscreen; then
+      start_option all "Repair the installation"
+    else
+      start_option all "Add PowerScreen"
+      start_option keep "Repair the installation"
+    fi
+    start_option remove "Remove everything"
+    start_option advanced "Advanced menu  (one module at a time)"
   fi
   express_option q "Exit"
   echo
-  echo " Macros you have edited are never overwritten here."
+  echo " Macros you have edited are never overwritten when you install or update."
   echo
   while true; do
     read -p " ${white}Your choice: ${yellow}" choice
     echo -e "${white}"
     case "${choice}" in
-      [1-4]) choice=$(echo "$actions" | cut -d ' ' -f "$choice");;
+      [1-5]) choice=$(echo $actions | cut -d ' ' -f "$choice");;
       Q|q) clear; exit 0;;
       *) choice="";;
     esac
     case "${choice}" in
+      update) express_update;;
       all) express_run 5; exit 0;;
       keep) express_run 4; exit 0;;
       remove) express_remove_menu; break;;

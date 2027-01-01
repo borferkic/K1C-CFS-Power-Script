@@ -257,6 +257,48 @@ function migrate_cfs_search(){
   apply_cfs_search
 }
 
+# The Power Macros are copies, so an update of the script does not change them. Replace the ones that
+# are equal to any published version: files/power-config/published.md5 has the md5 of all of them, and
+# every release that changes one of these files adds its md5 there. A file that the user edited is never
+# changed: the new version is left next to it, once. gcode_macro.cfg, adaptive-print.cfg and
+# ps_switches.py need each other, so when one of them was edited the three stay as they are.
+function migrate_power_files(){
+  POWER_FILES_UPDATED=""
+  POWER_FILES_EDITED=""
+  express_has_macros || return 0
+  local pair src dst keep="" edited
+  for dst in "$MACROS_CFG" "$ADAPTIVE_PRINT_FILE" "$PS_SWITCHES_FILE"; do
+    if [ -f "$dst" ] && ! power_file_published "$dst"; then keep="1"; fi
+  done
+  for pair in $(power_files); do
+    src="${pair%%|*}"
+    dst="${pair#*|}"
+    case "$dst" in
+      "$MACROS_CFG"|"$ADAPTIVE_PRINT_FILE"|"$PS_SWITCHES_FILE") edited="$keep";;
+      *) edited=""; if [ -f "$dst" ] && ! power_file_published "$dst"; then edited="1"; fi;;
+    esac
+    if cmp -s "$src" "$dst"; then
+      power_file_offered "$src"
+    elif [ -z "$edited" ]; then
+      echo -e "${white}Info: Updating $(basename "$dst")..."
+      mkdir -p "$(dirname "$dst")"
+      cp "$src" "$dst"
+      power_file_offered "$src"
+      POWER_FILES_UPDATED="1"
+    elif [ -f "$dst" ] && ! grep -qx "$(file_md5 "$src")" "$POWER_FILES_OFFERED" 2>/dev/null; then
+      cp "$src" "$dst.new"
+      power_file_offered "$src"
+      POWER_FILES_EDITED="$POWER_FILES_EDITED $dst"
+    fi
+  done
+  [ -n "$POWER_FILES_UPDATED" ] || return 0
+  if [ -z "$keep" ]; then
+    ensure_printer_include "Helper-Script/adaptive-print.cfg"
+  fi
+  echo -e "Info: Restarting Klipper service..."
+  restart_klipper
+}
+
 function run_migrations(){
   migrate_update_manager_entry
   migrate_fluidd_persistent_files
@@ -270,4 +312,5 @@ function run_migrations(){
   migrate_fluidd_cfs_panel
   migrate_cfs_custom_filaments
   migrate_cfs_search
+  migrate_power_files
 }

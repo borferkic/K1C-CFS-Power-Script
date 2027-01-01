@@ -106,6 +106,8 @@ function set_paths() {
   # Power Macros and Bed Coordinates Fix #
   POWER_CONFIG_FIXES_FOLDER="${HS_FILES}/power-config"
   POWER_CONFIG_BACKUP_FOLDER="${HS_BACKUP_FOLDER}/power-config"
+  POWER_FILES_PUBLISHED="${HS_FILES}/power-config/published.md5"
+  POWER_FILES_OFFERED="${HS_BACKUP_FOLDER}/power-files-offered"
   BED_FIX_BACKUP_FOLDER="${HS_BACKUP_FOLDER}/bed-fix"
   ADAPTIVE_PRINT_FILE="${HS_CONFIG_FOLDER}/adaptive-print.cfg"
   ADAPTIVE_PRINT_URL="${HS_FILES}/macros/adaptive-print.cfg"
