@@ -409,7 +409,7 @@
       c + " .pcfs-body{padding:16px}",
       c + ".pcfs-collapsed .pcfs-body{display:none}",
       c + " .pcfs-row{display:flex;align-items:center;gap:8px}",
-      c + " .pcfs-badge{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);padding:6px 12px;border-radius:16px;font-size:.8125rem;font-weight:500;line-height:1}",
+      c + " .pcfs-badge{display:flex;align-items:center;gap:6px;background:var(--v-btncolor-base,#4a4a4f);height:28px;padding:0 12px;border-radius:4px;font-size:.75rem;font-weight:500;letter-spacing:.0892857em;line-height:1}",
       c + " .pcfs-badge svg{width:16px;height:16px;fill:currentColor}",
       c + " .pcfs-badge.humidity{color:var(--v-info-base,#2196f3)}",
       c + " .pcfs-badge.temperature{color:var(--v-warning-base,#fb8c00)}",

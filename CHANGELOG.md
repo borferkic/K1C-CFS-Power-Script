@@ -2,6 +2,13 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.5.1
+
+### Changed
+- **CFS panel for Fluidd:** the humidity and temperature labels have the shape and the gray of the Fluidd buttons.
+
+**To get it:** update the script, run it once, close every Fluidd tab and open it again.
+
 ## v1.5.0
 
 ### Added
