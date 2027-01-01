@@ -15,10 +15,10 @@
  *
  * The slot data follows PowerScreen (src/cfs_model.cpp, src/cfs_panel.cpp):
  *   color_value    "0RRGGBB" (7 characters), "unknown" (spool without RFID) or "-1" (empty)
- *   material_type  id of Creality's material_database.json ("01001"), "unknown" or "-1"
+ *   material_type  one digit and the id of Creality's material_database.json ("101001"), "unknown" or "-1"
  *   t_command      "T1A": the box and slot last selected by the printer
  * A slot is edited with the two commands the Creality interface sends:
- *   BOX_MODIFY_TN_DATA ADDR=<box> NUM=<A-D> PART=material_type DATA=<id>
+ *   BOX_MODIFY_TN_DATA ADDR=<box> NUM=<A-D> PART=material_type DATA=1<id>   (the firmware drops the first digit)
  *   BOX_MODIFY_TN_DATA ADDR=<box> NUM=<A-D> PART=color_value DATA=0RRGGBB   (never with "#")
  */
 (function () {
@@ -186,7 +186,8 @@
 
   function parseSlot(unit, i) {
     var vender = fieldAt(unit.vender, i);
-    var mat = fieldAt(unit.material_type, i);
+    // The firmware ignores the first character of the id: "101001" is the material 01001.
+    var mat = fieldAt(unit.material_type, i).replace(/^\d(\d{5})$/, "$1");
     var col = fieldAt(unit.color_value, i);
     var slot = {
       kind: "empty", id: "", title: "Empty", detail: "", color: parseColor(col), remain: parseLength(fieldAt(unit.remain_len, i))
@@ -1186,7 +1187,7 @@
       // Checked again here: a print may have started while the dialog was open.
       fetchStatus().then(function (data) {
         if (data && data.printing) throw new Error("A print is in progress: the spools cannot be edited now.");
-        return runScript(target + " PART=material_type DATA=" + materialId);
+        return runScript(target + " PART=material_type DATA=1" + materialId);
       }).then(function () {
         // Klipper treats "#" as a comment: the color goes as 0RRGGBB.
         return runScript(target + " PART=color_value DATA=0" + color.slice(1).toUpperCase());

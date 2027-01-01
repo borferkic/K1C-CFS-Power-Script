@@ -2,6 +2,20 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.8.1
+
+### Fixed
+- **The nozzle waits before it goes back to the part.** After a filament change, or when you resume a pause, the Creality firmware returned to the part while the nozzle was still at the temperature of the purge (220 °C, or 250 °C after PETG). Now it cools down over the purge chute, wipes the nozzle and then goes back.
+- **The CFS prints with the temperatures of your slicer,** also the first layer one. Before, it used the ones of the material database, or 220 °C when it did not know the filament. After a pause it keeps the temperature that the print had. The purge itself stays as hot as before.
+- **The CFS card of Fluidd saves the material the way the firmware expects it,** so the CFS knows the filament that you chose, and the card shows its name instead of `Material 190003`.
+
+### Good to know
+- A filament change takes longer when the nozzle has to cool down, for example from PETG to PLA.
+- This is part of the **CFS Search Pause** module. If you removed it, install it again to get these changes.
+- PowerScreen still shows `Material 1xxxxx` for the spools that you save from the Fluidd card. Set them from PowerScreen if you want to see the name there.
+
+**Tested on a PC with the CFS code of the K1C firmware,** not yet in a print.
+
 ## v1.8.0
 
 ### Added

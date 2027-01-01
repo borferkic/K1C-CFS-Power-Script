@@ -251,6 +251,15 @@ function migrate_cfs_search(){
   cfs_search_supported || return 0
   if [ -f "$CFS_SEARCH_MODULE_FILE" ] && [ -f "$CFS_SEARCH_FILE" ] && \
      grep -q "^\[include Helper-Script/cfs-search\.cfg\]" "$PRINTER_CFG"; then
+    # The module is a link, so an update of the script changes it: Klipper has to load it again, once.
+    if ! grep -qx "$(file_md5 "$CFS_SEARCH_MODULE_URL")" "$POWER_FILES_OFFERED" 2>/dev/null; then
+      echo -e "${white}Info: Updating CFS Search Pause..."
+      mkdir -p "$HS_BACKUP_FOLDER"
+      power_file_offered "$CFS_SEARCH_MODULE_URL"
+      POWER_FILES_UPDATED="1"
+      echo -e "Info: Restarting Klipper service..."
+      restart_klipper
+    fi
     return 0
   fi
   echo -e "${white}Info: Installing CFS Search Pause..."
@@ -311,6 +320,6 @@ function run_migrations(){
   migrate_fluidd_power_theme
   migrate_fluidd_cfs_panel
   migrate_cfs_custom_filaments
-  migrate_cfs_search
   migrate_power_files
+  migrate_cfs_search
 }

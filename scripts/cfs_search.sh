@@ -10,6 +10,8 @@ function cfs_search_message(){
   echo -e " │ ${cyan}Klipper looks for the CFS all the time, even when it is        ${white}│"
   echo -e " │ ${cyan}unplugged. This makes it wait while the USB adapter of the     ${white}│"
   echo -e " │ ${cyan}CFS is not there, and search again when you plug it in.        ${white}│"
+  echo -e " │ ${cyan}It also makes the CFS print with the temperatures of your      ${white}│"
+  echo -e " │ ${cyan}slicer, and wait for them before it goes back to the part.     ${white}│"
   echo -e " │ ${cyan}It does not change any file of the firmware.                   ${white}│"
   hr
   bottom_line
@@ -24,11 +26,12 @@ function cfs_search_supported(){
 function apply_cfs_search(){
   echo -e "${white}"
   echo -e "Info: Linking files..."
-  mkdir -p "$HS_CONFIG_FOLDER"
+  mkdir -p "$HS_CONFIG_FOLDER" "$HS_BACKUP_FOLDER"
   ln -sf "$CFS_SEARCH_MODULE_URL" "$CFS_SEARCH_MODULE_FILE"
   ln -sf "$CFS_SEARCH_URL" "$CFS_SEARCH_FILE"
   ensure_printer_include "Helper-Script/cfs-search.cfg"
   rm -f "$CFS_SEARCH_REMOVED"
+  power_file_offered "$CFS_SEARCH_MODULE_URL"
   echo -e "Info: Restarting Klipper service..."
   restart_klipper
 }
