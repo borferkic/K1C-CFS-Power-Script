@@ -2,6 +2,52 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v2.0.0
+
+The CFS Power Script is now one package: you answer one question and your K1C is ready. This is what changed since `v1.3.9`.
+
+### Added
+- **Install everything.** One option installs Fluidd with the CFS card, the Power Macros, the bed fix, the CFS tools and PowerScreen. If a step fails, it says what to do and continues where it stopped.
+- **Update everything.** One option downloads the new version and applies it, macros included. The files you have edited are never overwritten: the new version is left next to them, with `.new` at the end of its name.
+- **Remove everything.** One option brings back the Creality screen, Creality Cloud and the settings you had before. Your print files, videos, history and CFS filaments stay.
+- **New start screen.** It shows what is installed, the address of Fluidd and the recommended option. The menus to install one module at a time are now in the advanced menu.
+- **Adaptive bed mesh and purge line,** only where the print is. You turn them on and off in Fluidd.
+- **New README,** with a step by step guide, pictures and a short guide in Spanish.
+- **New boot animation.** The nozzle prints the lightning bolt with four filaments.
+
+### Better prints with the CFS
+- **The CFS uses the temperatures of your slicer.** Before, it could go back to the part with the nozzle still at the temperature of the purge, 220 °C or 250 °C after PETG.
+- **The nozzle goes back clean and full.** After a purge it cools down over the chute, pushes 20 mm of filament and wipes. Each change that has to cool down takes longer and uses a little more filament.
+- **The CFS keeps feeding after a short USB drop.** Before, the printer could go on printing in the air. If the CFS does not come back in about 30 seconds, the print pauses. Tested on a PC, not yet seen in a real drop.
+- **Without the CFS, Klipper waits** instead of looking for it without stopping and filling its log.
+- **The manual cut is as gentle as the one of the CFS.**
+
+### Fixed
+- **Pause and filament change:** `RESUME` restores the temperature of the print, and the filament change menu opens while printing. In the slicer, write `m600` in lowercase.
+- **Start of the print:** it waits until the bed is hot before the purge, and plates that need no heat no longer block it.
+- **Purge line:** it is drawn outside the whole first layer, so the nozzle does not hit it.
+- **CFS card of Fluidd:** it stays after a Fluidd update, can be moved between the other cards, shows the name of each filament and says when there is no data from the printer.
+- **Moonraker** stays at a version that works on the K1C, `v0.11.0-41`, and is not offered as an update.
+- **Obico, OctoEverywhere and Mobileraker:** installing one of them no longer turns off the certificate check of Git.
+
+### Removed
+- **KAMP.** The Power Macros do the same with a single `START_PRINT`. The script takes it out by itself.
+- **Mainsail, Buzzer Support, Nozzle Cleaning Fan Control, Git Backup and Creality Dynamic Logos** are no longer offered. If you have one, it keeps working until you remove it.
+
+### How to update
+1. Type `helper` and choose *Update everything*. With a version older than `v1.8.0`, answer `y` to the update and type `helper` again: the macros are updated then.
+2. **Coming from `v1.4.2` or older?** Change the start G-code of your slicer ([step 5 of the guide](https://github.com/borferkic/K1C-CFS-Power-Script#step-5-change-one-text-in-your-slicer)) and slice your files again. Without it the purge line does not know where your print is, and from `v1.3.10` or older the bed can stay cold.
+3. If you edited your macros, compare them with the files that end in `.new`.
+
+### Good to know
+- **Made for the K1C.** On a K1 Max you have to adjust the bed values first: see the README.
+- PowerScreen replaces the Creality screen, so Creality Cloud, Creality Print over Wi-Fi and the Creality updates stop working. To keep them, choose *Install, but keep the Creality screen*.
+- *Install everything* installs the newest nightly build of [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), `1.0.0` on the day of this release. With it the Creality logo no longer shows after the boot animation.
+
+**Tested on a K1C with firmware `2.3.5.34`:** prints with one filament and with PLA and PETG from the CFS, pause and resume, filament change without the CFS, the manual cut, updates and the boot animation.
+
+**Tested in a simulation with the K1C firmware,** not yet on a printer: installing from a factory reset and *Remove everything*.
+
 ## v1.8.5
 
 ### Changed
