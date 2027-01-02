@@ -27,6 +27,7 @@ The CFS Power Script is now one package: you answer one question and your K1C is
 - **Start of the print:** it waits until the bed is hot before the purge, and plates that need no heat no longer block it.
 - **Purge line:** it is drawn outside the whole first layer, so the nozzle does not hit it.
 - **CFS card of Fluidd:** it stays after a Fluidd update, can be moved between the other cards, shows the name of each filament and says when there is no data from the printer.
+- **Moonraker no longer stays off after a restart.** When it took more than a second to close, it did not start again, and PowerScreen waited for the printer forever. *Update everything* also fixes it.
 - **Moonraker** stays at a version that works on the K1C, `v0.11.0-41`, and is not offered as an update.
 - **Obico, OctoEverywhere and Mobileraker:** installing one of them no longer turns off the certificate check of Git.
 
@@ -42,7 +43,7 @@ The CFS Power Script is now one package: you answer one question and your K1C is
 ### Good to know
 - **Made for the K1C.** On a K1 Max you have to adjust the bed values first: see the README.
 - PowerScreen replaces the Creality screen, so Creality Cloud, Creality Print over Wi-Fi and the Creality updates stop working. To keep them, choose *Install, but keep the Creality screen*.
-- *Install everything* installs the stable version of [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), `1.0.0` on the day of this release. The nightly build is optional, from the advanced menu. With it the Creality logo no longer shows after the boot animation.
+- *Install everything* installs the stable version of [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), `1.0.0` on the day of this release, and the Creality logo no longer shows after the boot animation. The nightly build is optional, from the advanced menu.
 
 **Tested on a K1C with firmware `2.3.5.34`:** prints with one filament and with PLA and PETG from the CFS, pause and resume, filament change without the CFS, the manual cut, updates and the boot animation.
 

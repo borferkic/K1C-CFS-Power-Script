@@ -23,6 +23,12 @@ start() {
 }
 stop() {
         start-stop-daemon -K -q -p $PID_FILE
+        # Moonraker needs a moment to close, and it can't start again until it has
+        n=0
+        while [ $n -lt 15 ] && kill -0 "$(cat $PID_FILE 2>/dev/null)" 2>/dev/null; do
+          sleep 1
+          n=$((n + 1))
+        done
 }
 restart() {
         stop

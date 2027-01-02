@@ -308,7 +308,18 @@ function migrate_power_files(){
   restart_klipper
 }
 
+# The service is a copy, so an update of the script does not change it. The one of older versions could
+# leave Moonraker stopped after a restart.
+function migrate_moonraker_service(){
+  [ -f "$INITD_FOLDER"/S56moonraker_service ] || return 0
+  cmp -s "$MOONRAKER_SERVICE_URL" "$INITD_FOLDER"/S56moonraker_service && return 0
+  echo -e "${white}Info: Updating the Moonraker service..."
+  cp "$MOONRAKER_SERVICE_URL" "$INITD_FOLDER"/S56moonraker_service
+  chmod +x "$INITD_FOLDER"/S56moonraker_service
+}
+
 function run_migrations(){
+  migrate_moonraker_service
   migrate_update_manager_entry
   migrate_fluidd_persistent_files
   migrate_moonraker_pin
