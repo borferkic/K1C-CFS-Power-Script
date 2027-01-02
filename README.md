@@ -13,78 +13,99 @@
 
 ## About
 
-CFS Power Script is a helper script for the **Creality K1C** running the
-**CFS Upgrade Kit firmware** (tested on `2.3.5.34`). It is a fork of the
-[Creality Helper Script](https://github.com/Guilouz/Creality-Helper-Script) by
-Guilouz, adapted to the K1C and to the CFS firmware.
+CFS Power Script prepares a **Creality K1C with the CFS** in one go: you answer one question and it
+installs everything. You get:
+
+- **Control from your phone or computer,** with the four spools of the CFS on the screen.
+- **PowerScreen,** a new interface for the touch screen of the printer.
+- **Better prints with the CFS:** it fixes the bed coordinates, the wipe of the nozzle, the purge and the temperatures of each filament change.
+- **A way back.** Everything is saved first, and one option leaves the printer as it was.
+
+It is a fork of the [Creality Helper Script](https://github.com/Guilouz/Creality-Helper-Script) by
+Guilouz, adapted to the K1C and to the **CFS Upgrade Kit firmware** (tested on `2.3.5.34`).
 
 > [!IMPORTANT]
-> **Install Fluidd to use the CFS widget and everything around it.** The **CFS card** (the four spools, editing a spool, adding your own filaments) and its **CFS DIAGNOSTICS** window (service, log, USB auto-recovery, download and delete the log) live in the Fluidd dashboard. They are not available without it.
-> Install Fluidd first (`[Install] Menu → 2) Install Fluidd`, which needs Moonraker and Nginx from option 1); the card is added with it.
-> Without Fluidd the CFS modules still work from the console and the macros (`CFS_DIAG_*`, `CFS_ADD_MATERIAL`...) and PowerScreen shows the spools on the printer screen, but you will not have the widget.
+> **This guide and this script are made for the Creality K1C** (220 × 220 mm bed). Do you have a **K1 Max**?
+> Its bed is bigger: you have to adjust the bed values yourself before you print. Read [K1 Max](#k1-max) first and do not use *Install everything*.
 
-## Features
+**Go to:** [Quick guide](#quick-guide) · [Update](#update) · [Go back to Creality](#go-back-to-creality) · [Something went wrong?](#something-went-wrong) · [K1 Max](#k1-max) · [Every module in detail](#modules) · [Guía en español](#guía-rápida-en-español)
 
-- **PowerScreen touch interface.** Replaces the Creality touch screen with [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), a K1C interface aware of the CFS. Install the `stable` or `nightly` build from the menu; everything is backed up and can be restored, and updates come from Fluidd.
-- **Bed Coordinates Fix.** The CFS firmware misaligns the bed coordinates and limits of the K1C: the nozzle misses the cleaning brush, the slicer cannot use Y beyond 215 mm on a 220 mm bed and the bed mesh leaves the edges unmeasured. This module corrects all three, with a backup of the original values.
-- **Power Macros.** Installs the Power Script `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` (your originals are backed up) with the extra `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
-- **Manual filament change with `M600`** (written `m600` in the slicer, see [M600 Support](#m600-support)). The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
-- **Bed mesh and purge line switches.** Part of the Power Macros: choose in Fluidd whether each print measures the bed (off, adaptive or full) and where it purges (see [Bed mesh and purge line switches](#bed-mesh-and-purge-line-switches)).
-- **Custom boot animation.** A lightning bolt strikes the Creality logo, the Power Script logo flashes in, "POWER" assembles and "SCRIPT" is typed, with the "LOADING..." text at the top right. Applied automatically the first time the script runs, with the original animation backed up.
-- **CFS Diagnostics and USB auto-recovery (beta).** The random disconnection of the CFS is a critical fault of the printer with the CFS; this module records it and tries to recover from it. The CFS box sometimes shows as disconnected because the USB-serial adapter drops or its read channel stalls, and the Creality firmware does not recover. A small service **monitors the work of the CFS**: it logs every drop with its probable cause and, when the box stays disconnected, resets the USB adapter by software (never while printing). Its log can be switched off, downloaded and deleted from the **CFS DIAGNOSTICS** button of the Fluidd card.
-- **CFS Search Pause.** Without the CFS, the Creality firmware keeps looking for it and writes every attempt in `klippy.log`. Klipper now waits while the USB adapter of the CFS is unplugged and searches again when you plug it in (see [CFS Search Pause](#cfs-search-pause)).
-- **Camera on and off, to take the video traffic off the CFS.** The camera and the USB adapter of the CFS share one USB hub, and the drops of the adapter (`disabled by hub (EMI?)`) that disconnect the CFS box and leave the buffer blocked are being investigated together with the camera traffic: it is **not proven** to be the cause, but it is the easiest thing to switch off to find out. The Power Macros add `CAMERA_OFF` and `CAMERA_ON`, and PowerScreen has a **camera icon at the top right** of the title bar: tap it to turn the camera off or on, no SSH needed (see [Camera off and on](#camera-off-and-on-important-for-cfs-disconnections)).
-- **CFS card for Fluidd.** A card in the Fluidd dashboard with the four slots of the CFS (a spool in the real color, the material, the remaining filament and the loaded slot) and the humidity and temperature of the box. Click a spool to change its material and color. It can be undocked and dragged anywhere. It talks to Moonraker only: it does not need the Creality web server.
-- **CFS custom filaments.** Most spools have no RFID tag, so the CFS does not know what they are. Add filaments of your own (brand, name, material, temperatures and color) to the material database from the *New filament* button of the card, and PowerScreen and Fluidd show what each spool really is.
-- **Camera Support.** Brightness, saturation and contrast macros, plus optional USB camera support, in a single entry.
-- **Web interfaces and remote access.** Moonraker and Nginx, Fluidd (with the PowerUI theme by default), and OctoEverywhere, Moonraker Obico or Mobileraker Companion for remote monitoring and notifications.
-- **Print and printer utilities.** Moonraker Timelapse, Save Z-Offset Macros, Screws Tilt Adjust, Entware, and Klipper and Moonraker backup and restore.
-- **Safe by design.** Every module can be removed, dependencies are checked before installing, and configuration files are backed up before they are replaced.
+## Quick guide
 
-## Requirements
+Follow the steps in order. You do not need to know Linux: you copy, paste and press `Enter`.
 
-- A Creality K1C with the CFS Upgrade Kit firmware.
-- SSH access to the printer as `root`.
-- Internet access from the printer to GitHub.
-- The printer date and time set correctly (needed for the SSL connection to GitHub).
-- A factory reset before the first installation is recommended: the script assumes a clean printer.
-- If Moonraker, Fluidd or Mainsail were installed with another script, remove them first.
-- **Fluidd**, if you want the CFS card and its diagnostics window (see the note at the top).
+### Before you start
 
-## Installation
+- [ ] A Creality **K1C** with the **CFS Upgrade Kit firmware**.
+- [ ] The printer is on, connected to the **Wi-Fi**, and not printing.
+- [ ] The **date and time** of the printer are right.
+- [ ] A computer on the same network.
+- [ ] If you installed Moonraker, Fluidd or Mainsail with another script, remove them first with that script.
 
-1. Connect to the printer through SSH as `root`:
+A factory reset before the first installation is recommended, because the script expects a clean printer.
 
-   ```sh
-   ssh root@YOUR_K1C_IP
-   ```
+### Step 1. Get the address and the password of the printer
 
-2. Clone the script into `/usr/data/helper-script` (this exact path is required):
+On the screen of the printer:
 
-   ```sh
-   git clone --depth 1 https://github.com/borferkic/K1C-CFS-Power-Script.git /usr/data/helper-script
-   ```
+1. Open **Settings → Network** and write down the **IP address**. It looks like `192.168.1.50`.
+2. Open **Settings → Root account information**, accept the notice and write down the **user** (`root`) and the **password**.
 
-   If cloning fails with an SSL error, skip the certificate check for this download only:
+### Step 2. Connect from your computer
 
-   ```sh
-   GIT_SSL_NO_VERIFY=true git clone --depth 1 https://github.com/borferkic/K1C-CFS-Power-Script.git /usr/data/helper-script
-   ```
+Open **PowerShell** (Windows) or **Terminal** (Mac and Linux) and type this with the address of your printer:
 
-3. Run the script:
+```sh
+ssh root@YOUR_K1C_IP
+```
 
-   ```sh
-   sh /usr/data/helper-script/helper.sh
-   ```
+- The first time it asks if you trust the printer: type `yes`.
+- Then it asks for the password. **You do not see anything while you type it. That is normal.** Press `Enter` at the end.
 
-   After the first run, the script can also be started with the `helper` command.
+### Step 3. Download the script and open it
 
-## Slicer setup (required)
+Copy these two lines, one at a time, and press `Enter` after each one:
 
-> [!IMPORTANT]
-> If you install the **Power Macros**, set the machine start G-code of your slicer as shown here. `START_PRINT` heats, wipes the nozzle, checks the bed mesh and purges, and it only knows the temperatures and the area of the print that the slicer sends it. Slice your files again after the change: the old ones keep the old start G-code.
+```sh
+git clone --depth 1 https://github.com/borferkic/K1C-CFS-Power-Script.git /usr/data/helper-script
+```
 
-**OrcaSlicer:** edit the printer → **Machine G-code** → **Machine start G-code**, replace everything with this and save the profile:
+```sh
+sh /usr/data/helper-script/helper.sh
+```
+
+From now on you only need to type `helper` to open it.
+
+### Step 4. Choose 1, *Install everything*
+
+<p align="center">
+  <img src="docs/screenshots/start-welcome.png" alt="First screen of the script, with Install everything highlighted" width="560" />
+</p>
+
+Type `1` and press `Enter`. That is all: it works alone for several minutes. Leave the printer on and the window open.
+
+> [!NOTE]
+> PowerScreen replaces the Creality screen, so **Creality Cloud, Creality Print over Wi-Fi and the Creality updates stop working**.
+> If you need them, choose `2`, *Install, but keep the Creality screen*.
+
+<p align="center">
+  <img src="docs/screenshots/installing.png" alt="The five steps of the installation, with a check mark on the finished ones" width="560" />
+</p>
+
+When it ends, it shows the address of your printer and the text for the next step:
+
+<p align="center">
+  <img src="docs/screenshots/install-done.png" alt="Last screen of the installation, with the address of Fluidd and the start G-code" width="560" />
+</p>
+
+### Step 5. Change one text in your slicer
+
+**Do not skip this step:** without it the bed can stay cold.
+
+In **OrcaSlicer**:
+
+1. Edit the printer and open **Machine G-code → Machine start G-code**.
+2. Delete what is there, paste this and **save the profile**:
 
 ```
 START_PRINT EXTRUDER_TEMP=[nozzle_temperature_initial_layer] BED_TEMP=[bed_temperature_initial_layer_single] PRINT_MIN={first_layer_print_min[0]},{first_layer_print_min[1]} PRINT_MAX={first_layer_print_max[0]},{first_layer_print_max[1]}
@@ -96,6 +117,123 @@ M83
 G92 E0
 G1 Z1 F600
 ```
+
+3. **Slice your files again.** The ones you sliced before keep the old text.
+
+Do you use PrusaSlicer or Cura? See [Slicer setup](#slicer-setup-other-slicers-and-details).
+
+### Step 6. Open Fluidd
+
+Fluidd is the page to control the printer. In the browser of your phone or computer, open the address that the script showed:
+
+```text
+http://YOUR_K1C_IP:4408
+```
+
+<p align="center">
+  <img src="docs/screenshots/fluidd-dashboard.png" alt="Fluidd with the PowerUI theme: temperatures, movement and console" width="720" />
+</p>
+
+Scroll down to find the **CFS card**. Click a spool to say what filament it is and its color:
+
+<p align="center">
+  <img src="docs/screenshots/fluidd-cfs-refresh.png" alt="The CFS card in Fluidd with four slots, humidity and temperature" width="560" />
+</p>
+
+**You are done.** Print something small first, and stay close to the printer until the first layer is down.
+
+## Update
+
+Type `helper`. When there is a new version, the first option is **Update everything**: type `1`.
+
+<table>
+  <tr>
+    <td align="center"><b>A new version is ready</b><br /><img src="docs/screenshots/update-available.png" alt="Start screen with Update everything highlighted" width="100%" /></td>
+    <td align="center"><b>Done</b><br /><img src="docs/screenshots/update-done.png" alt="Last screen of the update" width="100%" /></td>
+  </tr>
+</table>
+
+**Macros you have edited are never overwritten.** The new version is left next to yours, with `.new` at the end of its name.
+
+## Go back to Creality
+
+Type `helper` and choose **Remove everything**. The Creality screen, Creality Cloud and your original settings come back.
+At the end, turn the printer off and on.
+
+<p align="center">
+  <img src="docs/screenshots/remove-everything.png" alt="Remove everything: what comes back and what is not deleted" width="560" />
+</p>
+
+Your print files, videos, print history and CFS filaments are **not** deleted.
+
+## Something went wrong?
+
+If a step fails, the script says what happened and what to do. Opening it again with `helper` continues where it stopped.
+
+| What you see | What to do |
+|---|---|
+| `no matching host key type found` when you connect | Use `ssh -o HostKeyAlgorithms=+ssh-rsa root@YOUR_K1C_IP` |
+| The download fails with an SSL error | Check the date and time of the printer. If they are right, use the command [below this table](#ssl-error-in-the-download) |
+| *The printer can't connect to GitHub* | Check the Wi-Fi of the printer |
+| *Klipper did not start* | Restart the printer, wait until it is ready, type `helper` and choose *Repair the installation* |
+| The CFS card is not in Fluidd | Close every Fluidd tab and open it again, twice if needed |
+| The bed stays cold | Do [step 5](#step-5-change-one-text-in-your-slicer) again and slice the file again |
+| The CFS says it is disconnected | See [CFS Diagnostics](#cfs-diagnostics-beta) |
+
+Do you need help? Open an [issue](https://github.com/borferkic/K1C-CFS-Power-Script/issues) and attach the file `/usr/data/power-script-install.log`.
+
+#### SSL error in the download
+
+This skips the certificate check, for this download only:
+
+```sh
+GIT_SSL_NO_VERIFY=true git clone --depth 1 https://github.com/borferkic/K1C-CFS-Power-Script.git /usr/data/helper-script
+```
+
+## K1 Max
+
+**This script is made for the K1C and tested only on the K1C.** It also opens on a K1 Max, but the values it installs are for a
+220 × 220 mm bed, and the K1 Max has a 300 × 300 mm one. With the values of the K1C the printer can wipe, purge or cut in the wrong place, and **the toolhead can hit something**.
+
+If you want to try it on a K1 Max, at your own risk:
+
+1. **Do not choose *Install everything*.** Choose *Let me choose* and install one module at a time.
+2. **Do not install Bed Coordinates Fix or PowerScreen.** They are only for the K1C.
+3. **Save your configuration first:** `[Backup & Restore] Menu → 1`.
+4. If you install the **Power Macros**, change these values to the ones of your printer **before you move anything**. Your original files are in `/usr/data/helper-script-backup/power-config/`: copy the values from there.
+
+| File | What to adjust | Value of the K1C |
+|---|---|---|
+| `printer.cfg` | `[stepper_y]` limits, `[prtouch_v2]` wipe and `[bed_mesh]` area | Keep yours: do not copy the ones of the K1C |
+| `box.cfg` | Where the CFS cuts: `pre_cut_pos_x`, `pre_cut_pos_y`, `cut_pos_x`, `cut_pos_y` | `42`, `160`, `42`, `222.8` |
+| `box.cfg` | Where it purges and wipes: `extrude_pos_*`, `clean_left_pos_*`, `clean_right_pos_*`, `safe_pos_y` | `148.5 / 224.5`, `153.5 / 222.5`, `178 / 222.5`, `215` |
+| `gcode_macro.cfg` | `variable_max_x_position` and the fixed positions of the load, unload, wipe and park macros (`X148.5`, `Y225`, `X42`, `Y180`...) | `220` and the ones in the file |
+
+5. Home the printer and run each movement with your hand on the power switch before the first print.
+
+We do not have a K1 Max, so we cannot tell you the right numbers. If you adjust it, open an issue and share them.
+
+## Features
+
+- **PowerScreen touch interface.** Replaces the Creality touch screen with [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), a K1C interface aware of the CFS. *Install everything* installs the `nightly` build; the advanced menu lets you choose `stable`. Everything is backed up and can be restored, and updates come from Fluidd.
+- **Bed Coordinates Fix.** The CFS firmware misaligns the bed coordinates and limits of the K1C: the nozzle misses the cleaning brush, the slicer cannot use Y beyond 215 mm on a 220 mm bed and the bed mesh leaves the edges unmeasured. This module corrects all three, with a backup of the original values.
+- **Power Macros.** Installs the Power Script `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` (your originals are backed up) with the extra `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
+- **Manual filament change with `M600`** (written `m600` in the slicer, see [M600 Support](#m600-support)). The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
+- **Bed mesh and purge line switches.** Part of the Power Macros: choose in Fluidd whether each print measures the bed (off, adaptive or full) and where it purges (see [Bed mesh and purge line switches](#bed-mesh-and-purge-line-switches)).
+- **Custom boot animation.** The nozzle prints a lightning bolt with four filaments, one at a time. Applied automatically the first time the script runs, with the original animation backed up.
+- **CFS Diagnostics and USB auto-recovery (beta).** The random disconnection of the CFS is a critical fault of the printer with the CFS; this module records it and tries to recover from it. The CFS box sometimes shows as disconnected because the USB-serial adapter drops or its read channel stalls, and the Creality firmware does not recover. A small service **monitors the work of the CFS**: it logs every drop with its probable cause and, when the box stays disconnected, resets the USB adapter by software (never while printing). Its log can be switched off, downloaded and deleted from the **CFS DIAGNOSTICS** button of the Fluidd card.
+- **CFS Search Pause.** Without the CFS, the Creality firmware keeps looking for it and writes every attempt in `klippy.log`. Klipper now waits while the USB adapter of the CFS is unplugged and searches again when you plug it in. It also uses the temperatures of your slicer in every filament change and keeps the CFS feeding after a short USB drop (see [CFS Search Pause](#cfs-search-pause)).
+- **Camera on and off, to take the video traffic off the CFS.** The camera and the USB adapter of the CFS share one USB hub, and the drops of the adapter (`disabled by hub (EMI?)`) that disconnect the CFS box and leave the buffer blocked are being investigated together with the camera traffic: it is **not proven** to be the cause, but it is the easiest thing to switch off to find out. The Power Macros add `CAMERA_OFF` and `CAMERA_ON`, and PowerScreen has a **camera icon at the top right** of the title bar: tap it to turn the camera off or on, no SSH needed (see [Camera off and on](#camera-off-and-on-important-for-cfs-disconnections)).
+- **CFS card for Fluidd.** A card in the Fluidd dashboard with the four slots of the CFS (a spool in the real color, the material, the remaining filament and the loaded slot) and the humidity and temperature of the box. Click a spool to change its material and color. It can be undocked and dragged anywhere. It talks to Moonraker only: it does not need the Creality web server.
+- **CFS custom filaments.** Most spools have no RFID tag, so the CFS does not know what they are. Add filaments of your own (brand, name, material, temperatures and color) to the material database from the *New filament* button of the card, and PowerScreen and Fluidd show what each spool really is.
+- **Camera Support.** Brightness, saturation and contrast macros, plus optional USB camera support, in a single entry.
+- **Web interfaces and remote access.** Moonraker and Nginx, Fluidd (with the PowerUI theme by default), and OctoEverywhere, Moonraker Obico or Mobileraker Companion for remote monitoring and notifications.
+- **Print and printer utilities.** Moonraker Timelapse, Save Z-Offset Macros, Screws Tilt Adjust, Entware, and Klipper and Moonraker backup and restore.
+- **Safe by design.** Every module can be removed, dependencies are checked before installing, and configuration files are backed up before they are replaced.
+
+## Slicer setup: other slicers and details
+
+`START_PRINT` heats, wipes the nozzle, checks the bed mesh and purges. It only knows the temperatures and the area of the print that the slicer sends it. For OrcaSlicer, use the text of [step 5](#step-5-change-one-text-in-your-slicer).
 
 **Other slicers:** the start G-code needs the same `START_PRINT` line, with the names that your slicer gives to the first layer temperatures (not tested by us):
 
@@ -114,16 +252,36 @@ Check these four things:
 ## Boot animation
 
 <p align="center">
-  <img src="docs/images/boot-animation.gif" alt="Power Script boot animation" width="480" />
+  <img src="docs/images/boot-animation.gif" alt="Power Script boot animation: the nozzle prints a lightning bolt in four colors" width="480" />
 </p>
 
-A lightning bolt strikes the Creality logo and, in a flash, the Power Script logo appears. "POWER" assembles
-letter by letter, the bolt glows twice, "SCRIPT" is typed and "LOADING..." cycles its dots at the top right for a couple of seconds. The whole animation lasts about 7 seconds.
+The nozzle of the K1C pushes the Creality name off the screen and prints a lightning bolt, one filament at a time: green, blue,
+yellow and red. Then "POWER SCRIPT" appears with "LOADING...". The whole animation lasts 6 seconds.
 
 ## Screenshots
 
+### Start screen
+
+Type `helper` to open it. It shows what is installed and the address of Fluidd.
+
 <p align="center">
-  <img src="docs/screenshots/main-menu.png" alt="Main menu" />
+  <img src="docs/screenshots/start-installed.png" alt="Start screen with everything installed" width="560" />
+</p>
+
+### PowerScreen
+
+<p align="center">
+  <img src="docs/screenshots/powerscreen.png" alt="PowerScreen: Home, Movement, Bed Mesh and Fine Tune" width="720" />
+</p>
+
+All its screens are in the [PowerScreen repository](https://github.com/borferkic/K1C-CFS-POWER-SCREEN).
+
+### Advanced menu
+
+To install or remove one module at a time. Open it with `helper` → *Advanced menu* (*Let me choose* if nothing is installed yet).
+
+<p align="center">
+  <img src="docs/screenshots/main-menu.png" alt="Advanced menu" width="480" />
 </p>
 
 <table>
@@ -144,7 +302,7 @@ letter by letter, the bolt glows twice, "SCRIPT" is typed and "LOADING..." cycle
 ### CFS card for Fluidd
 
 <p align="center">
-  <img src="docs/screenshots/fluidd-cfs-refresh.png" alt="The CFS card in the Fluidd dashboard, with the REFRESH SLOTS and CFS DIAGNOSTICS buttons" />
+  <img src="docs/screenshots/fluidd-cfs-refresh.png" alt="The CFS card in the Fluidd dashboard, with the REFRESH SLOTS and CFS DIAGNOSTICS buttons" width="600" />
 </p>
 
 <table>
@@ -160,6 +318,15 @@ letter by letter, the bolt glows twice, "SCRIPT" is typed and "LOADING..." cycle
 
 ## Modules
 
+This part is for people who want to know what each module does. **You do not need it to install the script.**
+
+The paths such as `[Install] Menu → 5)` are in the **advanced menu** (`helper` → *Advanced menu*).
+
+| | Modules |
+|---|---|
+| **Included in *Install everything*** | Moonraker and Nginx, Fluidd with its theme and the CFS card, Klipper Gcode Shell Command, Power Macros, Bed Coordinates Fix, M600 Support, CFS Diagnostics, CFS Custom Filaments, CFS Search Pause, PowerScreen and the boot animation |
+| **Optional, from the advanced menu** | Entware, Save Z-Offset Macros, Screws Tilt Adjust, Moonraker Timelapse, Camera Support, OctoEverywhere, Moonraker Obico and Mobileraker Companion |
+
 ### PowerScreen
 
 ```text
@@ -170,7 +337,7 @@ PowerScreen replaces the Creality touch screen. Before installing, the script
 shows a warning and asks for confirmation, because the Creality screen and the
 Creality services (Creality Cloud, Creality Print LAN connection and OTA firmware
 updates) are **disabled**. It then asks which build to install (`stable` or
-`nightly`). Everything is backed up and restored with
+`nightly`); *Install everything* installs `nightly` without asking. Everything is backed up and restored with
 `[Customize & PowerScreen] Menu → 2) Remove PowerScreen`.
 
 ### Power Macros
@@ -182,13 +349,13 @@ updates) are **disabled**. It then asks which build to install (`stable` or
 Installs the Power Script macros and parameters:
 
 - **Replaces** `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` with the Power Script versions, and adds the `[include gcode_macro.cfg]`, `[include printer_params.cfg]` and `[include box.cfg]` lines to `printer.cfg` when they are missing. The versions add the `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
-- - Sets the CFS purge to a single 100 mm purge per color change in `box.cfg` (`box_first_clean_length`, `box_need_clean_length`, `box_need_clean_length_max` at 100), instead of the Creality 140 mm purge done twice. The firmware purges in whole rounds of that length, so you get a single round only while the flushing volume of the slicer is about 240 mm³ or less; above that it purges twice (see [Double purge on color changes](#double-purge-on-color-changes-orcaslicer)). Klipper refuses to start if `box_need_clean_length` is larger than `box_first_clean_length`.
-- - Sets `Tn_extrude` to 200 (Creality: 140), the length the extruder pushes on the first load of each print. It was changed because of the **distance the filament has to travel** (a longer filament path, such as a longer tube between the CFS and the printer): with a long path the CFS can report a load error (`key835` *extrude error, maybe it's blocked at the connections*, or `key849` *retrude error*) on a spool that is not blocked, and on our K1C the loads that failed with 100 worked with 200. It is a tuning value, not a guaranteed fix: we also saw one load fail with 200, and the first load now pushes 200 mm instead of 100 (the log shows `extrude = 200.0`), so with a short, healthy path you can set it back to 100 in `box.cfg`.
+- Sets the CFS purge to a single 100 mm purge per color change in `box.cfg` (`box_first_clean_length`, `box_need_clean_length`, `box_need_clean_length_max` at 100), instead of the Creality 140 mm purge done twice. The firmware purges in whole rounds of that length, so you get a single round only while the flushing volume of the slicer is about 240 mm³ or less; above that it purges twice (see [Double purge on color changes](#double-purge-on-color-changes-orcaslicer)). Klipper refuses to start if `box_need_clean_length` is larger than `box_first_clean_length`.
+- Sets `Tn_extrude` to 200 (Creality: 140), the length the extruder pushes on the first load of each print. It was changed because of the **distance the filament has to travel** (a longer filament path, such as a longer tube between the CFS and the printer): with a long path the CFS can report a load error (`key835` *extrude error, maybe it's blocked at the connections*, or `key849` *retrude error*) on a spool that is not blocked, and on our K1C the loads that failed with 100 worked with 200. It is a tuning value, not a guaranteed fix: we also saw one load fail with 200, and the first load now pushes 200 mm instead of 100 (the log shows `extrude = 200.0`), so with a short, healthy path you can set it back to 100 in `box.cfg`.
 - Adds the bed mesh and purge line switches (`Helper-Script/adaptive-print.cfg`), turned off.
 
 Requirement: *Klipper Gcode Shell Command* must be installed (`RELOAD_CAMERA` needs it).
 
-After installing them, change the start G-code of your slicer: see [Slicer setup](#slicer-setup-required).
+After installing them, change the start G-code of your slicer: see [Slicer setup](#slicer-setup-other-slicers-and-details).
 
 #### Bed mesh and purge line switches
 
@@ -198,7 +365,7 @@ Three switches appear in the **Outputs** card of Fluidd, and `START_PRINT` reads
 |---|---|
 | `PS_MESH_ADAPTIVE` | Measures only the area of the objects before the print (9 points for a small part, up to the 25 of the full mesh). It does not replace your saved `default` mesh |
 | `PS_MESH_FULL` | Creality check: 4 corners, and the whole bed if it changed. The new mesh replaces the saved one |
-| `PS_PURGE_ADAPTIVE` | Heats the nozzle and purges 50 mm of filament in a line 10 mm outside the first layer, skirt and prime tower included. Without space, or without `PRINT_MIN` and `PRINT_MAX` in the [start G-code](#slicer-setup-required), it uses the classic line. Off: Creality line at the left edge of the bed |
+| `PS_PURGE_ADAPTIVE` | Heats the nozzle and purges 50 mm of filament in a line 10 mm outside the first layer, skirt and prime tower included. Without space, or without `PRINT_MIN` and `PRINT_MAX` in the [start G-code](#slicer-setup-other-slicers-and-details), it uses the classic line. Off: Creality line at the left edge of the bed |
 
 With both mesh switches off, **nothing is measured**: the saved mesh is loaded (the bed is only measured if there is none). If both are on, the adaptive one is used.
 
@@ -212,7 +379,8 @@ The adaptive mesh needs the objects in the file (**Exclude objects** in OrcaSlic
   <img src="docs/screenshots/powerscreen-camera-icon.png" alt="The camera icon in the title bar of PowerScreen, with the camera off" width="160" />
 </p>
 
-`CAMERA_OFF` stops the camera service (`cam_app` and `mjpg_streamer`) and `CAMERA_ON` starts it again, from the Fluidd *Macros* panel, the console, or the **camera icon at the top right of the PowerScreen title bar** (next to the Wi-Fi icon and the clock): tap it to switch. The picture above shows the icon with the camera **off** (crossed out); with the camera on it is green and without the cross. PowerScreen asks for confirmation if you turn the camera off while printing. While the camera is off it stops using the USB hub it shares with the CFS adapter, which is useful to check whether the video traffic has to do with the CFS disconnections, and there are no timelapse photos. The camera comes back on its own after a restart of the printer. To get these macros on a printer that already has the Power Macros, install them again (`[Install] Menu → 5`).
+`CAMERA_OFF` stops the camera service (`cam_app` and `mjpg_streamer`) and `CAMERA_ON` starts it again, from the Fluidd *Macros* panel, the console, or the **camera icon at the top right of the PowerScreen title bar** (next to the Wi-Fi icon and the clock): tap it to switch. The picture above shows the icon with the camera **off** (crossed out); with the camera on it is green and without the cross. PowerScreen asks for confirmation if you turn the camera off while printing. While the camera is off it stops using the USB hub it shares with the CFS adapter, which is useful to check whether the video traffic has to do with the CFS disconnections, and there are no timelapse photos. The camera comes back on its own after a restart of the printer.
+
 Before replacing anything, the first copy of each file is saved in
 `/usr/data/helper-script-backup/power-config/` and is never overwritten.
 `[Remove] Menu → 5) Remove Power Macros` restores those originals.
@@ -245,6 +413,8 @@ Before replacing anything, the first copy of each file is saved in
 
 **Backup and removal.** The original values are saved in `/usr/data/helper-script-backup/bed-fix/`.
 `[Remove] Menu → 6) Remove Bed Coordinates Fix` puts them back without touching the includes added by other modules.
+
+**Only for the K1C.** These values are for its 220 × 220 mm bed: do not install this module on a [K1 Max](#k1-max).
 
 ### M600 Support
 
@@ -368,6 +538,12 @@ Requirement: *Klipper Gcode Shell Command* must be installed (the install adds a
 
 Without the CFS, Klipper looks for the box without stopping: a round of about 31 seconds, with its messages in `klippy.log` and in the log of CFS Diagnostics. This module makes it wait while the USB adapter of the CFS is not there. When you plug the CFS in, Klipper searches again within 5 seconds, without a restart.
 
+It also corrects three things of the filament changes with the CFS:
+
+- **Temperatures of your slicer.** The firmware went back to the part at the temperature of the purge (220 °C, or 250 °C after PETG). Now the nozzle cools down over the purge chute, pushes 20 mm of filament to fill itself, wipes and then goes back at the temperature of your slicer. Each change that has to cool down takes longer: about 40 seconds to go from 250 to 205 °C, and 7 more to fill and wipe.
+- **The CFS keeps feeding after a short USB drop.** The firmware sent it to idle when it connected again, and the printer went on printing in the air. *Tested on a PC with the code of the firmware; not yet seen in a real drop.*
+- **The print pauses if the CFS does not come back** in about 30 seconds, and the console of Fluidd says why.
+
 - **Installed automatically** the next time the script starts, on printers with the CFS configuration (`[auto_addr]` in `box.cfg`). Klipper restarts once. If you remove it, it stays removed until you install it again.
 - **After unplugging the CFS** Klipper needs about 2 minutes to mark it as disconnected, and about 5 minutes after starting without it. The search stops then.
 - **What it does not stop:** two messages per second of the firmware (`HEART_PROCESS` and `CHeck connect`).
@@ -386,11 +562,10 @@ The first time the script runs it replaces the boot animation in
 entry: if a firmware update restores the Creality animation, clone the script
 again to apply it again.
 
-## Updates
+## Updates in detail
 
-The script checks for a new version every time it starts and offers to update
-itself. Installed components with an update manager entry can also be updated
-from Fluidd (**Settings → Software Updates**).
+`helper` → *Update everything* downloads the new version and applies its changes: see [Update](#update). Fluidd and the
+components with an update manager entry can also be updated from Fluidd (**Settings → Software Updates**).
 
 ### Moonraker and Fluidd versions
 
@@ -417,6 +592,7 @@ are kept when it is updated.
 
 | Menu | Content |
 |---|---|
+| Start screen | Install, update, repair or remove everything, and open the advanced menu |
 | `[Install]` | 1 Moonraker and Nginx, 2 Fluidd, 3 Entware, 4 Klipper Gcode Shell Command, 5 Power Macros, 6 Bed Coordinates Fix, 7 Save Z-Offset Macros, 8 Screws Tilt Adjust Support, 9 M600 Support, 10 Moonraker Timelapse, 11 Camera Support, 12 OctoEverywhere, 13 Moonraker Obico, 14 Mobileraker Companion, 15 CFS Diagnostics, 16 CFS Custom Filaments, 17 CFS Search Pause |
 | `[Remove]` | The same 17 entries |
 | `[Customize & PowerScreen]` | 1 Install / 2 Remove PowerScreen, 3 Remove / 4 Restore the Creality Web Interface, 5 PowerUI Theme for Fluidd, 6 Install / 7 Remove CFS Panel for Fluidd |
@@ -431,8 +607,8 @@ are kept when it is updated.
 KAMP was a module of this script until `v1.3.10`. The Power Macros now have a single `START_PRINT` that heats,
 wipes the nozzle, checks the bed mesh and purges at the temperature of the filament, so **`ADAPT_PURGE_MOD` no longer exists**.
 
-- **On the printer:** open the script once after the update (`helper`). It removes KAMP and turns `START_PRINT` on again. Then reapply the Power Macros (`[Install] Menu → 5`) to get the new version.
-- **In the slicer:** delete `ADAPT_PURGE_MOD` from the machine start G-code and pass both temperatures on one line, as in [Slicer setup](#slicer-setup-required).
+- **On the printer:** open the script (`helper`) and choose *Update everything*. It removes KAMP and brings the new `START_PRINT`, unless you edited your macros: then the new version is next to yours, with `.new` at the end.
+- **In the slicer:** delete `ADAPT_PURGE_MOD` from the machine start G-code and pass both temperatures on one line, as in [step 5](#step-5-change-one-text-in-your-slicer).
 - **Files sliced before:** `ADAPT_PURGE_MOD` only gives an *Unknown command* warning, because `START_PRINT` already purged. Without `BED_TEMP` the bed starts at 0 °C, so slice again the files that need a heated bed.
 
 ### Double purge on color changes (OrcaSlicer)
@@ -442,7 +618,7 @@ On a CFS color change the firmware purges in rounds of a fixed length (`box_need
 To keep a single round in OrcaSlicer:
 
 1. Open **Preferences** and disable the automatic calculation of the flushing volumes. Otherwise Orca recalculates them every time the filaments or their colors change and overwrites your values (the dialog says so itself).
-2. Open the flushing volumes dialog and set **235** in every cell outside the diagonal (the diagonal stays at 0). Leave the multiplier at 1.
+2. Open the flushing volumes dialog and set **235** in every cell outside the diagonal (the diagonal stays at 0). **Leave the multiplier at 1:** the slicer and the firmware both apply it, so a smaller one purges too little and the colors mix.
 3. Slice again.
 
 <p align="center">
@@ -459,6 +635,41 @@ directory:
 ```sh
 git config --global --add safe.directory /usr/data/moonraker/moonraker
 ```
+
+## Guía rápida en español
+
+> [!IMPORTANT]
+> **Esta guía y este script están hechos para la Creality K1C** (cama de 220 × 220 mm). Si tienes una **K1 Max**, su cama es más grande:
+> tendrás que ajustar los valores de la cama antes de imprimir. No uses *Install everything* y lee antes la sección [K1 Max](#k1-max).
+
+**Antes de empezar:** una K1C con el firmware del CFS, encendida, con Wi-Fi, con la fecha y la hora correctas y sin imprimir.
+
+1. **Busca los datos en la pantalla de la impresora.** En *Settings → Network* está la dirección IP. En *Settings → Root account information* están el usuario (`root`) y la contraseña.
+2. **Conéctate desde tu computadora.** Abre PowerShell (Windows) o Terminal (Mac y Linux) y escribe esto con la dirección de tu impresora. La contraseña no se ve mientras la escribes: es normal.
+
+   ```sh
+   ssh root@IP_DE_TU_K1C
+   ```
+
+3. **Descarga el script y ábrelo.** Copia las dos líneas, una por una:
+
+   ```sh
+   git clone --depth 1 https://github.com/borferkic/K1C-CFS-Power-Script.git /usr/data/helper-script
+   ```
+
+   ```sh
+   sh /usr/data/helper-script/helper.sh
+   ```
+
+4. **Escribe `1` (*Install everything*) y pulsa `Enter`.** Trabaja solo durante varios minutos. No apagues la impresora ni cierres la ventana. PowerScreen reemplaza la pantalla de Creality, así que Creality Cloud, Creality Print por Wi-Fi y las actualizaciones de Creality dejan de funcionar. Si las necesitas, elige `2`.
+5. **Cambia el texto de inicio en OrcaSlicer.** Edita la impresora, abre *Machine G-code → Machine start G-code*, borra lo que hay, pega el texto del [paso 5](#step-5-change-one-text-in-your-slicer) y guarda el perfil. Después vuelve a laminar tus archivos. Sin este paso la cama puede quedarse fría.
+6. **Abre Fluidd en el navegador:** `http://IP_DE_TU_K1C:4408`. Más abajo está la tarjeta del CFS: haz clic en una bobina para elegir su material y su color.
+
+**Para actualizar:** escribe `helper` y elige *Update everything*. Las macros que hayas editado no se sobrescriben.
+
+**Para volver a Creality:** escribe `helper`, elige *Remove everything* y, al terminar, apaga y enciende la impresora. Tus archivos, videos, historial y filamentos no se borran.
+
+**Si algo falla:** el script dice qué pasó y qué hacer. Al abrirlo otra vez con `helper`, continúa donde se quedó.
 
 ## Credits
 

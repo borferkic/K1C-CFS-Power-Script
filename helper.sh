@@ -27,7 +27,8 @@ fi
 rm -rf /root/.cache
 set_paths
 set_permissions
-install_boot_animation
+# After "Remove everything" the printer keeps the Creality animation.
+[ -f "$EXPRESS_REMOVED" ] || install_boot_animation
 run_migrations
 case "$1" in
   # Used right after the download: there is nothing to update.

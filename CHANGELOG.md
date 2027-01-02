@@ -2,6 +2,20 @@
 
 All notable changes to the CFS Power Script. Each release on GitHub carries the entry of its version.
 
+## v1.8.5
+
+### Changed
+- **New README.** A step by step guide with pictures: what you need, how to connect, install, update and go back to Creality, what to do when something fails, and a short guide in Spanish. It says clearly that the script is made for the K1C, and what has to be adjusted on a K1 Max.
+- **New boot animation.** The nozzle of the K1C prints the lightning bolt with four filaments. It lasts 6 seconds. *Update everything* installs it.
+
+### Fixed
+- After *Remove everything*, opening the script or updating it no longer changes the boot animation: the one of Creality stays until you install again.
+
+### Good to know
+- At the end of the animation the Creality logo can show for a moment before PowerScreen starts. The fix belongs to PowerScreen and comes in one of its next versions.
+
+**Installing, updating and removing were tested in a simulation with the K1C firmware.**
+
 ## v1.8.4
 
 ### Changed
