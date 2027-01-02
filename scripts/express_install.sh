@@ -42,6 +42,8 @@ function express_module(){
 
 function express_wait_klipper(){
   local state="" i=0
+  # Without Moonraker there is no answer: start it if it was stopped
+  "$CURL" -s localhost:7125/server/info > /dev/null || start_moonraker
   while [ $i -lt 24 ]; do
     sleep 5
     state=$("$CURL" -s localhost:7125/server/info | jq -r .result.klippy_state) || state=""

@@ -27,7 +27,7 @@ The CFS Power Script is now one package: you answer one question and your K1C is
 - **Start of the print:** it waits until the bed is hot before the purge, and plates that need no heat no longer block it.
 - **Purge line:** it is drawn outside the whole first layer, so the nozzle does not hit it.
 - **CFS card of Fluidd:** it stays after a Fluidd update, can be moved between the other cards, shows the name of each filament and says when there is no data from the printer.
-- **Moonraker no longer stays off after a restart.** When it took more than a second to close, it did not start again, and PowerScreen waited for the printer forever. *Update everything* also fixes it.
+- **Moonraker no longer stays off after a restart.** When it took more than a second to close, it did not start again, and PowerScreen waited for the printer forever. *Install everything* and *Remove everything* also start it if it was off. *Update everything* brings the fix too.
 - **Moonraker** stays at a version that works on the K1C, `v0.11.0-41`, and is not offered as an update.
 - **Obico, OctoEverywhere and Mobileraker:** installing one of them no longer turns off the certificate check of Git.
 
