@@ -215,7 +215,7 @@ We do not have a K1 Max, so we cannot tell you the right numbers. If you adjust 
 
 ## Features
 
-- **PowerScreen touch interface.** Replaces the Creality touch screen with [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), a K1C interface aware of the CFS. *Install everything* installs the `nightly` build; the advanced menu lets you choose `stable`. Everything is backed up and can be restored, and updates come from Fluidd.
+- **PowerScreen touch interface.** Replaces the Creality touch screen with [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), a K1C interface aware of the CFS. *Install everything* installs the `stable` version; the advanced menu lets you choose the `nightly` build. Everything is backed up and can be restored, and updates come from Fluidd.
 - **Bed Coordinates Fix.** The CFS firmware misaligns the bed coordinates and limits of the K1C: the nozzle misses the cleaning brush, the slicer cannot use Y beyond 215 mm on a 220 mm bed and the bed mesh leaves the edges unmeasured. This module corrects all three, with a backup of the original values.
 - **Power Macros.** Installs the Power Script `gcode_macro.cfg`, `printer_params.cfg` and `box.cfg` (your originals are backed up) with the extra `STRESS_TEST` (motion stress test), `PID_HOTEND` (hotend PID calibration) and `RELOAD_CAMERA` (restart the camera service), `CAMERA_OFF` and `CAMERA_ON` (turn the camera off and on) macros.
 - **Manual filament change with `M600`** (written `m600` in the slicer, see [M600 Support](#m600-support)). The CFS firmware has no `M600`; this module adds it, keeps the CFS `RESUME` untouched and opens the PowerScreen **MANUAL FILAMENT CHANGE** menu (unload, load, resume, stop).
@@ -271,7 +271,7 @@ Type `helper` to open it. It shows what is installed and the address of Fluidd.
 ### PowerScreen
 
 <p align="center">
-  <img src="docs/screenshots/powerscreen.png" alt="PowerScreen: Home, Movement, Bed Mesh and Fine Tune" width="720" />
+  <img src="docs/screenshots/powerscreen.png" alt="PowerScreen: Home with the CFS, Movement, Bed Mesh and a print in progress" width="720" />
 </p>
 
 All its screens are in the [PowerScreen repository](https://github.com/borferkic/K1C-CFS-POWER-SCREEN).
@@ -337,7 +337,7 @@ PowerScreen replaces the Creality touch screen. Before installing, the script
 shows a warning and asks for confirmation, because the Creality screen and the
 Creality services (Creality Cloud, Creality Print LAN connection and OTA firmware
 updates) are **disabled**. It then asks which build to install (`stable` or
-`nightly`); *Install everything* installs `nightly` without asking. Everything is backed up and restored with
+`nightly`); *Install everything* installs `stable` without asking. Everything is backed up and restored with
 `[Customize & PowerScreen] Menu → 2) Remove PowerScreen`.
 
 ### Power Macros

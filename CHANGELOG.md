@@ -42,7 +42,7 @@ The CFS Power Script is now one package: you answer one question and your K1C is
 ### Good to know
 - **Made for the K1C.** On a K1 Max you have to adjust the bed values first: see the README.
 - PowerScreen replaces the Creality screen, so Creality Cloud, Creality Print over Wi-Fi and the Creality updates stop working. To keep them, choose *Install, but keep the Creality screen*.
-- *Install everything* installs the newest nightly build of [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), `1.0.0` on the day of this release. With it the Creality logo no longer shows after the boot animation.
+- *Install everything* installs the stable version of [PowerScreen](https://github.com/borferkic/K1C-CFS-POWER-SCREEN), `1.0.0` on the day of this release. The nightly build is optional, from the advanced menu. With it the Creality logo no longer shows after the boot animation.
 
 **Tested on a K1C with firmware `2.3.5.34`:** prints with one filament and with PLA and PETG from the CFS, pause and resume, filament change without the CFS, the manual cut, updates and the boot animation.
 

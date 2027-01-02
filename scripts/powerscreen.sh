@@ -54,7 +54,7 @@ function install_powerscreen(){
       Y|y)
         echo -e "${white}"
         local channel=""
-        [ "$EXPRESS" = "1" ] && channel="nightly"
+        [ "$EXPRESS" = "1" ] && channel="stable"
         while [ -z "$channel" ]; do
           read -p " Which build do you want to install? (${yellow}stable${white}/${yellow}nightly${white}): ${yellow}" channel
           case "${channel}" in
